@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: Sportivo API
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sportivo}
+    username: ${SPRING_DATASOURCE_USERNAME:sportivo}
+    password: ${SPRING_DATASOURCE_PASSWORD:sportivopassword}
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:validate}
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+jwt:
+  secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  expiration: 86400000 # 1 day in ms
