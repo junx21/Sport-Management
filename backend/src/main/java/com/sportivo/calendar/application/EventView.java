@@ -1,5 +1,6 @@
 package com.sportivo.calendar.application;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.sportivo.calendar.domain.Event;
 import com.sportivo.calendar.domain.EventStatus;
 import com.sportivo.calendar.domain.EventType;
@@ -17,10 +18,12 @@ public record EventView(Long id, Long teamId, String teamName, EventType type, I
                 e.getVenue(), e.getAvailabilityDeadline(), e.getStatus(), e.getOpponent(), e.getHomeAway());
     }
 
+    @JsonIgnore
     public boolean isCancelled() {
         return status == EventStatus.CANCELLED;
     }
 
+    @JsonIgnore
     public boolean isMatch() {
         return type == EventType.MATCH;
     }
