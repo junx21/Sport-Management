@@ -213,6 +213,13 @@ paths:
       operationId: myChildren
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ChildView' } } } } }
+  /api/me/players:
+    get:
+      tags: [Parent links]
+      operationId: myPlayers
+      description: Players the user can act for (own profile and approved children).
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ActablePlayer' } } } } }
   /api/teams/{teamId}/children:
     parameters: [{ $ref: '#/components/parameters/teamId' }]
     post:
@@ -620,6 +627,13 @@ components:
         lastName: { type: string }
         status: { $ref: '#/components/schemas/ParentLinkStatus' }
         teamIds: { type: array, items: { type: integer, format: int64 } }
+    ActablePlayer:
+      type: object
+      required: [playerId, name, self]
+      properties:
+        playerId: { type: integer, format: int64 }
+        name: { type: string }
+        self: { type: boolean }
     ParentLinkView:
       type: object
       required: [parentUserId, parentName, parentEmail, playerId, playerName, status, consentAt]

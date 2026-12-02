@@ -1,5 +1,6 @@
 package com.sportivo.club.web;
 
+import com.sportivo.club.application.ClubViews.ActablePlayer;
 import com.sportivo.club.application.ClubViews.ChildView;
 import com.sportivo.club.application.ClubViews.ParentLinkView;
 import com.sportivo.club.application.ParentLinkService;
@@ -32,6 +33,11 @@ public class ParentLinkController {
     @GetMapping("/api/me/children")
     public List<ChildView> myChildren() {
         return links.myChildren();
+    }
+
+    @GetMapping("/api/me/players")
+    public List<ActablePlayer> myPlayers() {
+        return links.myPlayers();
     }
 
     @PostMapping("/api/teams/{teamId}/children")

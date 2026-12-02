@@ -174,4 +174,14 @@ class ClubFlowIntegrationTest extends IntegrationTest {
         assertThat(data.jdbc().queryForObject("select first_name from player where id = ?", String.class,
                 team.child())).isEqualTo("Deleted");
     }
+
+    @Test
+    void usersListThePlayersTheyCanActFor() throws Exception {
+        var team = data.fullTeam(0);
+        mvc.perform(getAs(team.parent(), "/api/me/players"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].playerId").value(team.child()))
+                .andExpect(jsonPath("$[0].self").value(false));
+        mvc.perform(getAs(team.coach(), "/api/me/players")).andExpect(jsonPath("$.length()").value(0));
+    }
 }

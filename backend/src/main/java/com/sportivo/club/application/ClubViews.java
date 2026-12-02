@@ -42,6 +42,10 @@ public final class ClubViews {
                             java.util.List<Long> teamIds) {
     }
 
+    /** A player the user can act for: his or her own profile or an approved child (UC-08, UC-09). */
+    public record ActablePlayer(Long playerId, String name, boolean self) {
+    }
+
     public record ParentLinkView(Long parentUserId, String parentName, String parentEmail, Long playerId,
                                  String playerName, ParentLinkStatus status, Instant consentAt) {
     }

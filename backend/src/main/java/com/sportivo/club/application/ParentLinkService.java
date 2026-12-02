@@ -1,5 +1,6 @@
 package com.sportivo.club.application;
 
+import com.sportivo.club.application.ClubViews.ActablePlayer;
 import com.sportivo.club.application.ClubViews.ChildView;
 import com.sportivo.club.application.ClubViews.ParentLinkView;
 import com.sportivo.club.domain.ParentLink;
@@ -25,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -149,6 +151,20 @@ public class ParentLinkService {
             return new ChildView(p.getId(), p.getFirstName(), p.getLastName(), l.getStatus(),
                     teamPlayers.teamIdsOfPlayer(p.getId()));
         }).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ActablePlayer> myPlayers() {
+        Long userId = currentUser.id();
+        var own = players.findByUserId(userId);
+        List<ActablePlayer> result = new ArrayList<>();
+        own.ifPresent(p -> result.add(new ActablePlayer(p.getId(), p.fullName(), true)));
+        List<Long> children = links.findByParent(userId).stream().filter(ParentLink::isApproved)
+                .map(ParentLink::getPlayerId).toList();
+        if (!children.isEmpty()) {
+            players.findByIdIn(children).forEach(p -> result.add(new ActablePlayer(p.getId(), p.fullName(), false)));
+        }
+        return result;
     }
 
     /** Right to erasure of a child's data, requested by the family or the coach (NFR-L1). */
