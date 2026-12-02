@@ -17,16 +17,21 @@ const GROUPS: Status[] = ['AVAILABLE', 'DOUBTFUL', 'NOT_AVAILABLE', 'NO_RESPONSE
 export function CallUpBuilderPage() {
   const eventId = Number(useParams().eventId);
   const board = useCallUpBoard(eventId);
+  // the mutations live here so their result survives when the form is created again
+  const actions = useCallUpActions(eventId);
   if (board.isLoading) return <Loading />;
   if (!board.data) return <ErrorAlert error={board.error} />;
   const data = board.data;
   // the form is created again only when a new version is saved, not on every poll
-  return <CallUpBuilder key={`${data.callUpId}-${data.version}-${data.status}`} eventId={eventId} data={data} />;
+  return <CallUpBuilder key={`${data.callUpId}-${data.version}-${data.status}`} eventId={eventId} data={data} actions={actions} />;
 }
 
-function CallUpBuilder({ eventId, data }: { eventId: number; data: Schemas['CallUpBoard'] }) {
+function CallUpBuilder({ eventId, data, actions }: {
+  eventId: number;
+  data: Schemas['CallUpBoard'];
+  actions: ReturnType<typeof useCallUpActions>;
+}) {
   const { t } = useTranslation();
-  const actions = useCallUpActions(eventId);
   const [selected, setSelected] = useState<Map<number, boolean>>(
     () => new Map(data.players.filter((p) => p.selected).map((p) => [p.playerId, p.overrideConfirmed])),
   );

@@ -42,6 +42,9 @@ describe('call-up builder (UC-10)', () => {
     expect(body.players).toHaveLength(12);
     expect(body.players.find((p) => p.playerId === 99)?.override).toBe(true);
     expect(body.meetingPoint).toBe('Gate 2');
+    // the form is rebuilt with the new version, but the confirmation stays visible
+    expect(await screen.findByText(/Call-up published/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Publish changes' })).toBeInTheDocument();
   });
 
   it('does not select a not-available player if the coach does not confirm', async () => {
