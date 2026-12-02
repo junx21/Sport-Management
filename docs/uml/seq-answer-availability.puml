@@ -1,0 +1,17 @@
+@startuml seq-answer-availability
+' Section 3.2.3: answer availability (synchronous).
+actor "Player / Parent" as M
+participant "React SPA" as SPA
+participant AvailabilityController
+participant AvailabilityService
+participant AuthorizationService
+database PostgreSQL
+M -> SPA : tap "Available"
+SPA -> AvailabilityController : PUT /api/events/{e}/availability/{p}
+AvailabilityController -> AvailabilityService : answer(...)
+AvailabilityService -> AuthorizationService : requireCanActForPlayer(p)
+AvailabilityService -> AvailabilityService : deadline, squad, reason rules
+AvailabilityService -> PostgreSQL : upsert availability
+AvailabilityService --> SPA : 200 PlayerAnswer
+note over SPA : the coach's screen polls every 10 s (ADR-07)
+@enduml

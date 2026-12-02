@@ -1,0 +1,29 @@
+@startuml seq-publish-callup
+' Section 3.2.4: publishing returns immediately; notifications are asynchronous after commit.
+actor Coach
+participant "React SPA" as SPA
+participant CallUpController
+participant CallUpService
+participant "CallUp\n(State)" as CallUp
+database PostgreSQL
+participant "Spring Event Bus" as Bus
+participant CallUpPublishedListener as L
+participant NotificationService as NS
+participant "InAppChannel / EmailChannel" as Ch
+
+Coach -> SPA : Publish call-up
+SPA -> CallUpController : POST /api/events/42/callup/publish
+CallUpController -> CallUpService : publish(42, cmd)
+CallUpService -> CallUpService : authorization.requireStaffOfTeam
+CallUpService -> CallUp : publish(players, meeting, kickOff)
+CallUp -> CallUp : state.publish(): 11..18, meeting < kick-off
+CallUpService -> PostgreSQL : save
+CallUpService ->> Bus : CallUpPublished (after commit)
+CallUpService --> SPA : 200 CallUpBoard
+== asynchronous, @Async thread pool ==
+Bus ->> L : on(CallUpPublished)
+L -> NS : notifyPlayersAndGuardians(affected)
+loop for each recipient and channel
+  NS -> Ch : deliver (e-mail: max 3 attempts)
+end
+@enduml

@@ -25,7 +25,15 @@ export function formatDate(iso: string): string {
 }
 
 export function formatMonth(date: Date): string {
-  return new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(date);
+  const text = new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(date);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Short names of the weekdays, Monday first. */
+export function weekdayNames(): string[] {
+  const monday = new Date(2024, 0, 1); // a Monday
+  return Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale(), { weekday: 'short' })
+    .format(new Date(monday.getFullYear(), 0, 1 + i)));
 }
 
 /** Key YYYY-MM-DD of the day of an instant in the club time zone. */

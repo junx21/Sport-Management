@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import type { Schemas } from '../../api/client';
 import { Card, EmptyState, ErrorAlert, Loading, PageHeader } from '../../components/ui';
-import { dayKey, formatDateTime, formatMonth, formatTime, monthGrid } from '../../lib/dates';
+import { dayKey, formatDateTime, formatMonth, formatTime, monthGrid, weekdayNames } from '../../lib/dates';
 import { useMyTeams, useIsStaff } from '../teams/api';
 import { useCalendar } from './api';
 
@@ -72,6 +72,7 @@ export function CalendarPage() {
       {events.data && view === 'list' && <EventList events={events.data} />}
       {events.data && view === 'month' && (
         <div className="month-grid" role="grid" aria-label={formatMonth(month)}>
+          {weekdayNames().map((name) => <div key={name} role="columnheader" className="weekday">{name}</div>)}
           {grid.map((day) => {
             const key = dayKey(day);
             const dayEvents = byDay.get(key) ?? [];
