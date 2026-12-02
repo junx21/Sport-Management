@@ -1,21 +1,70 @@
 spring:
   application:
-    name: Sportivo API
+    name: sportivo-api
+  profiles:
+    default: dev
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sportivo}
     username: ${SPRING_DATASOURCE_USERNAME:sportivo}
-    password: ${SPRING_DATASOURCE_PASSWORD:sportivopassword}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
   jpa:
+    open-in-view: false
     hibernate:
-      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:validate}
-    show-sql: true
+      ddl-auto: validate
     properties:
       hibernate:
-        format_sql: true
+        jdbc.time_zone: UTC
   flyway:
-    enabled: true
-    baseline-on-migrate: true
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 1MB      # UC-06
+      max-request-size: 1MB
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+  task:
+    execution:
+      pool:
+        core-size: 4
+        max-size: 8
 
-jwt:
-  secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
-  expiration: 86400000 # 1 day in ms
+sportivo:
+  jwt:
+    # Base64 key of at least 256 bits. Required: there is no default on purpose.
+    secret: ${JWT_SECRET}
+    access-token-minutes: 60    # NFR-S2, UC-01
+    refresh-token-days: 14
+  security:
+    max-failed-attempts: 5      # UC-01
+    lock-minutes: 15
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}  # NFR-S4
+  mail:
+    from: ${MAIL_FROM:Sportivo <no-reply@sportivo.app>}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  reminders:
+    cron: "0 */15 * * * *"      # UC-14: every 15 minutes
+  zone: Europe/Madrid
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

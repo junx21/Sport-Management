@@ -1,0 +1,13 @@
+# Production (Render). Every secret comes from environment variables.
+spring:
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+springdoc:
+  swagger-ui:
+    enabled: false
+
+server:
+  forward-headers-strategy: framework   # HTTPS behind the Render proxy (NFR-S4)
