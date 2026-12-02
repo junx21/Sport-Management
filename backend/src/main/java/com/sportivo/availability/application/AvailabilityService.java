@@ -129,6 +129,7 @@ public class AvailabilityService {
         List<PlayerAnswer> result = new ArrayList<>();
         for (Long playerId : players) {
             List<EventView> playerEvents = events.scheduledEvents(squad.teamIdsOfPlayer(playerId), from, to);
+            if (playerEvents.isEmpty()) continue;
             Map<Long, Availability> answers = availability
                     .findByEventsAndPlayers(playerEvents.stream().map(EventView::id).toList(), List.of(playerId))
                     .stream().collect(Collectors.toMap(Availability::getEventId, Function.identity()));

@@ -1,6 +1,8 @@
 package com.sportivo.security.domain;
 
 import com.sportivo.shared.domain.BaseEntity;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -17,12 +19,14 @@ public class AppUser extends BaseEntity {
     @Column(nullable = false, length = 254)
     private String email;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "password_hash", nullable = false, columnDefinition = "char(60)")
     private String passwordHash;
 
     @Column(name = "full_name", nullable = false, length = 100)
     private String fullName;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(nullable = false, columnDefinition = "char(2)")
     private String locale = "es";
 

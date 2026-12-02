@@ -2,6 +2,8 @@ package com.sportivo.club.domain;
 
 import com.sportivo.shared.domain.BaseEntity;
 import com.sportivo.shared.domain.BusinessRuleException;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -28,6 +30,7 @@ public class Invitation extends BaseEntity {
     @Column(nullable = false, length = 20)
     private InvitationRole role;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "token_hash", nullable = false, columnDefinition = "char(64)")
     private String tokenHash;
 

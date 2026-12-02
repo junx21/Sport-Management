@@ -84,6 +84,7 @@ public class AbsenceService {
     public List<AbsenceView> ofTeam(Long teamId) {
         authz.requireStaffOfTeam(teamId);
         var playerIds = squad.playerIdsOfTeam(teamId);
+        if (playerIds.isEmpty()) return List.of();
         Map<Long, String> names = squad.playerNames(playerIds);
         return absences.findByPlayerIdInOrderByStartDateDesc(playerIds).stream()
                 .map(a -> toView(a, names.get(a.getPlayerId()))).toList();

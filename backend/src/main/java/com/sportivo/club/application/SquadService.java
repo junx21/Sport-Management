@@ -87,6 +87,7 @@ public class SquadService {
 
     public List<SquadMember> squad(Long teamId) {
         List<TeamPlayer> members = teamPlayers.findByTeamId(teamId);
+        if (members.isEmpty()) return List.of();
         Map<Long, Player> byId = players.findByIdIn(members.stream().map(TeamPlayer::getPlayerId).toList())
                 .stream().collect(Collectors.toMap(Player::getId, Function.identity()));
         LocalDate today = LocalDate.now(clock.withZone(zone));

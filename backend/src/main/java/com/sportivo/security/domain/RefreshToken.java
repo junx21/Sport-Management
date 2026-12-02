@@ -1,6 +1,8 @@
 package com.sportivo.security.domain;
 
 import com.sportivo.shared.domain.BaseEntity;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -15,6 +17,7 @@ public class RefreshToken extends BaseEntity {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "token_hash", nullable = false, columnDefinition = "char(64)")
     private String tokenHash;
 

@@ -141,6 +141,7 @@ public class ParentLinkService {
     @Transactional(readOnly = true)
     public List<ChildView> myChildren() {
         List<ParentLink> mine = links.findByParent(currentUser.id());
+        if (mine.isEmpty()) return List.of();
         Map<Long, Player> byId = players.findByIdIn(mine.stream().map(ParentLink::getPlayerId).toList()).stream()
                 .collect(Collectors.toMap(Player::getId, Function.identity()));
         return mine.stream().map(l -> {
@@ -166,6 +167,7 @@ public class ParentLinkService {
     }
 
     private List<ParentLinkView> toViews(List<ParentLink> list) {
+        if (list.isEmpty()) return List.of();
         Map<Long, UserView> parents = users.findAll(list.stream().map(ParentLink::getParentUserId).toList()).stream()
                 .collect(Collectors.toMap(UserView::id, Function.identity()));
         Map<Long, Player> kids = players.findByIdIn(list.stream().map(ParentLink::getPlayerId).toList()).stream()
