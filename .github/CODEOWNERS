@@ -1,0 +1,6 @@
+# Every pull request needs the review of another member of the team (NFR-M3).
+# Replace the handles with the GitHub users of the team.
+*                 @junx21
+/backend/         @junx21
+/frontend/        @junx21
+/docs/            @junx21
