@@ -3,7 +3,7 @@
     "collect": {
       "staticDistDir": "./dist",
       "url": [
-        "http://localhost/"
+        "http://localhost/index.html"
       ],
       "numberOfRuns": 1,
       "settings": {
