@@ -108,16 +108,20 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      # docker compose mounts an anonymous volume on frontend/node_modules (owned by root),
+      # so the tests run from a copy of the front end outside the bind mount.
+      - name: Copy the front end for Playwright
+        run: rsync -a --exclude node_modules frontend/ "$RUNNER_TEMP/e2e/"
       - run: npm ci
-        working-directory: frontend
+        working-directory: ${{ runner.temp }}/e2e
       - run: npx playwright install --with-deps chromium
-        working-directory: frontend
+        working-directory: ${{ runner.temp }}/e2e
       - run: npm run e2e
-        working-directory: frontend
+        working-directory: ${{ runner.temp }}/e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
-          path: frontend/playwright-report
+          path: ${{ runner.temp }}/e2e/playwright-report
       - if: always()
         run: docker compose down -v
