@@ -34,7 +34,12 @@
     "logout": "Log out",
     "noAccount": "No account yet?",
     "haveAccount": "Already have an account?",
-    "privacy": "We only use your data to organise the club. You can delete your account at any time."
+    "privacy": "We only use your data to organise the club. You can delete your account at any time.",
+    "heroTitle": "Your whole team, in one place.",
+    "feature1": "Match and training calendar",
+    "feature2": "Availability in one tap",
+    "feature3": "Call-ups and line-ups",
+    "feature4": "Minors' data kept private"
   },
   "invite": {
     "title": "Invitation to {{team}}",
@@ -321,7 +326,7 @@
     "OVERRIDE_REQUIRED": "Some players are not available and have not been confirmed.",
     "CALL_UP_SIZE": "A call-up needs between 11 and 18 players.",
     "MEETING_REQUIRED": "Give the meeting point and time.",
-    "MEETING_AFTER_KICK_OFF": "The meeting time must be before kick-off.",
+    "MEETING_AFTER_KICK_OFF": "The meeting time must be at least 15 minutes before kick-off.",
     "ILLEGAL_CALL_UP_TRANSITION": "That action is not allowed in the current state of the call-up.",
     "STARTERS": "There must be exactly 11 starters.",
     "GOALKEEPER": "There must be exactly one starting goalkeeper.",

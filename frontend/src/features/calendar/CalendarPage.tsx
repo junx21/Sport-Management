@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import type { Schemas } from '../../api/client';
 import { Card, EmptyState, ErrorAlert, Loading, PageHeader } from '../../components/ui';
-import { dayKey, formatDateTime, formatMonth, formatTime, monthGrid, weekdayNames } from '../../lib/dates';
+import { dayKey, formatDayParts, formatMonth, formatTime, monthGrid, weekdayNames } from '../../lib/dates';
+import { Icon } from '../../components/Icon';
 import { useMyTeams, useIsStaff } from '../teams/api';
 import { useCalendar } from './api';
 
@@ -41,16 +42,24 @@ export function CalendarPage() {
         title={t('calendar.title')}
         actions={isStaff && selectedTeam !== undefined && (
           <>
-            <Link className="btn btn-primary" to={`/teams/${selectedTeam}/events/new`}>{t('calendar.newEvent')}</Link>
-            <Link className="btn" to={`/teams/${selectedTeam}/import`}>{t('calendar.import')}</Link>
+            <Link className="btn btn-primary" to={`/teams/${selectedTeam}/events/new`}>
+              <Icon name="plus" size={18} />{t('calendar.newEvent')}
+            </Link>
+            <Link className="btn" to={`/teams/${selectedTeam}/import`}>
+              <Icon name="upload" size={18} />{t('calendar.import')}
+            </Link>
           </>
         )}
       />
       <div className="toolbar">
         <div className="month-switch">
-          <button type="button" className="btn btn-ghost" onClick={() => shift(-1)} aria-label={t('calendar.previous')}>‹</button>
+          <button type="button" className="btn btn-icon" onClick={() => shift(-1)} aria-label={t('calendar.previous')}>
+            <Icon name="chevronLeft" />
+          </button>
           <h2 className="month-title">{formatMonth(month)}</h2>
-          <button type="button" className="btn btn-ghost" onClick={() => shift(1)} aria-label={t('calendar.next')}>›</button>
+          <button type="button" className="btn btn-icon" onClick={() => shift(1)} aria-label={t('calendar.next')}>
+            <Icon name="chevronRight" />
+          </button>
         </div>
         {(teams.data?.length ?? 0) > 1 && (
           <select aria-label={t('calendar.team')} value={teamId ?? ''}
@@ -94,6 +103,18 @@ export function CalendarPage() {
   );
 }
 
+/** Big day number with weekday and month, like a calendar page. */
+export function DateBlock({ iso }: { iso: string }) {
+  const { weekday, day, month } = formatDayParts(iso);
+  return (
+    <span className="date-block" aria-hidden="true">
+      <span className="date-weekday">{weekday}</span>
+      <span className="date-day">{day}</span>
+      <span className="date-month">{month}</span>
+    </span>
+  );
+}
+
 export function EventList({ events }: { events: EventView[] }) {
   const { t } = useTranslation();
   if (events.length === 0) return <EmptyState text={t('calendar.noEvents')} />;
@@ -101,13 +122,19 @@ export function EventList({ events }: { events: EventView[] }) {
     <ul className="event-list">
       {events.map((e) => (
         <li key={e.id} className={e.status === 'CANCELLED' ? 'cancelled' : ''}>
-          <Link to={`/events/${e.id}`} className="event-row">
-            <span className={`event-type type-${e.type.toLowerCase()}`}>{t(`calendar.types.${e.type}`)}</span>
+          <Link to={`/events/${e.id}`} className={`event-row event-${e.type.toLowerCase()}`}>
+            <DateBlock iso={e.startsAt} />
             <span className="event-main">
+              <span className={`event-type type-${e.type.toLowerCase()}`}>{t(`calendar.types.${e.type}`)}</span>
               <strong>{e.type === 'MATCH' ? `${e.teamName} – ${e.opponent}` : e.teamName}</strong>
-              <span className="muted">{formatDateTime(e.startsAt)} · {e.venue}</span>
+              <span className="event-meta">
+                <span><Icon name="clock" size={15} /> {formatTime(e.startsAt)}</span>
+                <span><Icon name="pin" size={15} /> {e.venue}</span>
+              </span>
             </span>
-            {e.status === 'CANCELLED' && <span className="badge badge-cancelled">{t('calendar.cancelled')}</span>}
+            {e.status === 'CANCELLED'
+              ? <span className="badge badge-cancelled">{t('calendar.cancelled')}</span>
+              : <Icon name="chevronRight" className="event-chevron" />}
           </Link>
         </li>
       ))}

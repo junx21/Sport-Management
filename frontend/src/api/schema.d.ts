@@ -1278,6 +1278,8 @@ export interface components {
             meetingPoint?: string;
             /** Format: date-time */
             meetingTime?: string;
+            /** @description Version the coach edited (optimistic locking, IT-10). A newer one on the server gives 409. */
+            version?: number;
         };
         SlotRequest: {
             /** Format: int64 */

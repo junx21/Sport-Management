@@ -24,6 +24,14 @@ export function formatDate(iso: string): string {
     .format(new Date(iso));
 }
 
+/** Parts of a date for the calendar cards: "SAT", "12", "DEC". */
+export function formatDayParts(iso: string): { weekday: string; day: string; month: string } {
+  const date = new Date(iso);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale(), { ...options, timeZone: CLUB_TIME_ZONE }).format(date).replace('.', '');
+  return { weekday: part({ weekday: 'short' }), day: part({ day: 'numeric' }), month: part({ month: 'short' }) };
+}
+
 export function formatMonth(date: Date): string {
   const text = new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(date);
   return text.charAt(0).toUpperCase() + text.slice(1);

@@ -1,9 +1,10 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach, beforeEach } from 'vitest';
+import { afterAll, afterEach, beforeEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import { fakeFetch, server } from './server';
+import { mswServer, server } from './server';
 
-globalThis.fetch = fakeFetch as typeof fetch;
+// before any module creates the API client, so the client uses the intercepted fetch
+mswServer.listen({ onUnhandledFrame: 'error' });
 
 await import('../i18n');
 
@@ -17,3 +18,5 @@ afterEach(() => {
   server.reset();
   localStorage.clear();
 });
+
+afterAll(() => mswServer.close());

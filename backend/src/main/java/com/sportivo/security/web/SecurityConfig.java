@@ -21,7 +21,6 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.time.Duration;
-import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 
@@ -33,7 +32,8 @@ public class SecurityConfig {
     /** NFR-S2: BCrypt with cost 10. */
     public static final int BCRYPT_COST = 10;
     /** HSTS for one year (NFR-S4). */
-    private static final long HSTS_MAX_AGE_SECONDS = ChronoUnit.YEARS.getDuration().toSeconds();
+    private static final int HSTS_DAYS = 365;
+    private static final long HSTS_MAX_AGE_SECONDS = Duration.ofDays(HSTS_DAYS).toSeconds();
 
     private static final String UNAUTHENTICATED_BODY =
             "{\"status\":401,\"code\":\"UNAUTHENTICATED\",\"message\":\"Authentication required.\"}";

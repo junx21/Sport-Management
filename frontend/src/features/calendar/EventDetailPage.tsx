@@ -3,10 +3,11 @@ import { Link, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { client, unwrap } from '../../api/client';
-import { Card, ErrorAlert, Loading, PageHeader } from '../../components/ui';
+import { Card, ErrorAlert, Loading } from '../../components/ui';
+import { Icon } from '../../components/Icon';
 import { formatDateTime } from '../../lib/dates';
 import { useIsStaff } from '../teams/api';
-import { AnswerPanel } from '../availability/AnswerPanel';
+import { AvailabilityButtons } from '../availability/AvailabilityButtons';
 import { AvailabilityBoard } from '../availability/AvailabilityBoard';
 import { useEventAvailability, useMyAnswers } from '../availability/api';
 import { MyCallUpCard } from '../callup/MyCallUpCard';
@@ -40,19 +41,33 @@ export function EventDetailPage() {
 
   return (
     <>
-      <PageHeader
-        title={e.type === 'MATCH' ? `${e.teamName} – ${e.opponent}` : `${t('calendar.training')} · ${e.teamName}`}
-        actions={isStaff && !cancelled && (
-          <>
-            {e.type === 'MATCH' && <Link className="btn btn-primary" to={`/events/${eventId}/callup`}>{t('callup.build')}</Link>}
-            <Link className="btn" to={`/events/${eventId}/edit`}>{t('common.edit')}</Link>
-            <button type="button" className="btn btn-danger" disabled={cancel.isPending}
+      <section className={`event-hero hero-${e.type.toLowerCase()}${cancelled ? ' hero-cancelled' : ''}`}>
+        <div className="hero-text">
+          <span className="hero-kicker">{t(`calendar.types.${e.type}`)} · {e.teamName}</span>
+          <h1>{e.type === 'MATCH' ? `${e.teamName} – ${e.opponent}` : `${t('calendar.training')} · ${e.teamName}`}</h1>
+          <div className="hero-meta">
+            <span><Icon name="clock" size={16} /> {formatDateTime(e.startsAt)}</span>
+            <span><Icon name="pin" size={16} /> {e.venue}</span>
+            {e.type === 'MATCH' && <span><Icon name="ball" size={16} /> {t(`event.${e.homeAway}`)}</span>}
+          </div>
+        </div>
+        {isStaff && !cancelled && (
+          <div className="hero-actions">
+            {e.type === 'MATCH' && (
+              <Link className="btn btn-light" to={`/events/${eventId}/callup`}>
+                <Icon name="clipboard" size={18} />{t('callup.build')}
+              </Link>
+            )}
+            <Link className="btn btn-glass" to={`/events/${eventId}/edit`}>
+              <Icon name="edit" size={18} />{t('common.edit')}
+            </Link>
+            <button type="button" className="btn btn-glass" disabled={cancel.isPending}
               onClick={() => globalThis.confirm(t('event.confirmCancel')) && cancel.mutate()}>
-              {t('event.cancel')}
+              <Icon name="x" size={18} />{t('event.cancel')}
             </button>
-          </>
+          </div>
         )}
-      />
+      </section>
       {cancelled && <p className="alert alert-error">{t('event.isCancelled')}</p>}
       <ErrorAlert error={cancel.error} />
       <div className="grid-2">
@@ -66,7 +81,7 @@ export function EventDetailPage() {
         </Card>
         {myAnswers.length > 0 && (
           <Card title={t('availability.myAnswer')}>
-            {myAnswers.map((a) => <AnswerPanel key={a.playerId} eventId={eventId} answer={a} open={open} />)}
+            {myAnswers.map((a) => <AvailabilityButtons key={a.playerId} eventId={eventId} answer={a} open={open} />)}
           </Card>
         )}
         {e.type === 'MATCH' && !isStaff && <MyCallUpCard eventId={eventId} />}

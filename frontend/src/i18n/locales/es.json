@@ -34,7 +34,12 @@
     "logout": "Salir",
     "noAccount": "¿No tienes cuenta?",
     "haveAccount": "¿Ya tienes cuenta?",
-    "privacy": "Usaremos tus datos solo para organizar el club. Puedes borrar tu cuenta cuando quieras."
+    "privacy": "Usaremos tus datos solo para organizar el club. Puedes borrar tu cuenta cuando quieras.",
+    "heroTitle": "Todo tu equipo, en un solo sitio.",
+    "feature1": "Calendario de partidos y entrenamientos",
+    "feature2": "Disponibilidad con un toque",
+    "feature3": "Convocatorias y alineaciones",
+    "feature4": "Datos de los menores protegidos"
   },
   "invite": {
     "title": "Invitación a {{team}}",
@@ -321,7 +326,7 @@
     "OVERRIDE_REQUIRED": "Hay jugadores no disponibles sin confirmar.",
     "CALL_UP_SIZE": "La convocatoria debe tener entre 11 y 18 jugadores.",
     "MEETING_REQUIRED": "Indica lugar y hora de encuentro.",
-    "MEETING_AFTER_KICK_OFF": "La hora de encuentro debe ser anterior al partido.",
+    "MEETING_AFTER_KICK_OFF": "La hora de encuentro debe ser al menos 15 minutos antes del partido.",
     "ILLEGAL_CALL_UP_TRANSITION": "Esa acción no está permitida en el estado actual de la convocatoria.",
     "STARTERS": "Tiene que haber exactamente 11 titulares.",
     "GOALKEEPER": "Tiene que haber exactamente un portero titular.",

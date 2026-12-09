@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { client, unwrap } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
-import { Card, EmptyState, ErrorAlert, Field, Loading, PageHeader } from '../../components/ui';
+import { Avatar, Card, EmptyState, ErrorAlert, Field, Loading, PageHeader } from '../../components/ui';
+import { Icon } from '../../components/Icon';
 import { useMyTeams } from './api';
 
 /** My teams, and for managers the club administration (UC-02). */
@@ -19,13 +20,23 @@ export function TeamsPage() {
       {teams.data && teams.data.length === 0 && <Card><EmptyState text={t('teams.none')} /></Card>}
       <div className="team-grid">
         {teams.data?.map((team) => (
-          <Card key={team.id} title={team.name}>
-            <p className="muted">{team.clubName} · {team.category} · {team.seasonLabel}</p>
-            <div className="actions">
-              <Link className="btn" to={`/teams/${team.id}/members`}>{t('teams.members')}</Link>
-              <Link className="btn" to={`/teams/${team.id}/announcements`}>{t('teams.announcements')}</Link>
+          <article key={team.id} className="team-card">
+            <div className="team-card-head">
+              <Avatar name={team.name} size="lg" />
+              <div>
+                <h2>{team.name}</h2>
+                <p className="muted">{team.clubName}</p>
+              </div>
             </div>
-          </Card>
+            <div className="team-tags">
+              <span className="tag">{team.category}</span>
+              <span className="tag">{team.seasonLabel}</span>
+            </div>
+            <div className="actions">
+              <Link className="btn btn-sm" to={`/teams/${team.id}/members`}><Icon name="users" size={16} />{t('teams.members')}</Link>
+              <Link className="btn btn-sm" to={`/teams/${team.id}/announcements`}><Icon name="megaphone" size={16} />{t('teams.announcements')}</Link>
+            </div>
+          </article>
         ))}
       </div>
       <ClubAdmin />

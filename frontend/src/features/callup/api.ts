@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { client, unwrap, type Schemas } from '../../api/client';
-import { POLL_MS } from '../availability/api';
+import { CALLUP_POLL_MS } from '../availability/api';
 
 /** The builder polls so the coach sees new answers while building the call-up (ADR-07). */
 export function useCallUpBoard(eventId: number) {
   return useQuery({
     queryKey: ['callup', eventId],
     queryFn: () => unwrap(client.GET('/api/events/{eventId}/callup', { params: { path: { eventId } } })),
-    refetchInterval: POLL_MS,
+    refetchInterval: CALLUP_POLL_MS,
+    refetchIntervalInBackground: false,
   });
 }
 

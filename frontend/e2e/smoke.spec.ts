@@ -49,3 +49,13 @@ test('UC-10 the coach publishes the call-up', async ({ page }) => {
   await page.getByRole('button', { name: /Publicar (convocatoria|cambios)/ }).click();
   await expect(page.getByText('Convocatoria publicada')).toBeVisible();
 });
+
+test('UC-12 the parent sees the published call-up (Figure 5.3)', async ({ page }) => {
+  await login(page, PARENT);
+  await openNextMatch(page, /^List$/);
+  const card = page.locator('.card', { has: page.getByRole('heading', { name: 'My call-up' }) });
+  await expect(card).toBeVisible();
+  await expect(card.getByText('Lucas Martín')).toBeVisible();
+  await expect(card.getByText(/^(Called up|Not called up|Starter|Substitute)/)).toBeVisible();
+  await expect(card.getByText(/Meet at Puerta 2 del campo/)).toBeVisible();
+});

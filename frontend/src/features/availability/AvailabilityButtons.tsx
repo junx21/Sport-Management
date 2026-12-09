@@ -10,7 +10,7 @@ const REASONS: Schemas['ReasonCategory'][] = ['MEDICAL', 'WORK', 'STUDIES', 'PER
  * UC-08 Answer availability. One tap for "available" or "doubtful" (NFR-U1: at most two
  * taps from a notification); "not available" asks for the mandatory reason.
  */
-export function AnswerPanel({ eventId, answer, open }: { eventId: number; answer: Schemas['PlayerAnswer']; open: boolean }) {
+export function AvailabilityButtons({ eventId, answer, open }: { eventId: number; answer: Schemas['PlayerAnswer']; open: boolean }) {
   const { t } = useTranslation();
   const mutation = useAnswer(eventId);
   const [askReason, setAskReason] = useState(false);

@@ -49,7 +49,8 @@ The back end is a modular monolith organised by feature (`club`, `calendar`, `av
 
 ```bash
 # back end (needs Docker for the Testcontainers integration tests)
-cd backend && ./mvnw verify            # tests + ArchUnit + JaCoCo (>= 70 %)
+cd backend && ./mvnw verify            # tests + ArchUnit + JaCoCo (>= 70 %) + PMD + Checkstyle
+./mvnw pmd:check checkstyle:check     # static analysis only (rules in backend/config/)
 ./mvnw spring-boot:run                 # needs PostgreSQL: docker compose up -d db mail
 
 # front end

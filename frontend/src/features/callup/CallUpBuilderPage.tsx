@@ -6,6 +6,7 @@ import { Card, ErrorAlert, Field, Loading, Notice, PageHeader, StatusBadge } fro
 import { formatDateTime, isoToLocalInput, localInputToIso } from '../../lib/dates';
 import { useCallUpActions, useCallUpBoard } from './api';
 import { LineUpEditor } from './LineUpEditor';
+import { Icon } from '../../components/Icon';
 import { MAX_PLAYERS, MIN_PLAYERS, needsOverride } from './logic';
 
 type BoardPlayer = Schemas['BoardPlayer'];
@@ -62,15 +63,26 @@ function CallUpBuilder({ eventId, data, actions }: {
     players: [...selected].map(([playerId, override]) => ({ playerId, override })),
     meetingPoint: meetingPoint || undefined,
     meetingTime: meetingTime ? localInputToIso(meetingTime) : undefined,
+    // IT-10: the server rejects the save if somebody else saved a newer version
+    version: data.version,
   });
 
   return (
     <>
-      <PageHeader title={t('callup.title')} actions={<Link className="btn" to={`/events/${eventId}`}>{t('common.back')}</Link>} />
-      <p className="muted">
-        {t('callup.kickOff', { time: formatDateTime(data.kickOff) })} · {t('callup.status')}: {' '}
-        <strong>{t(`callup.statuses.${status ?? 'NEW'}`)}</strong>
-      </p>
+      <PageHeader
+        title={t('callup.title')}
+        subtitle={<>
+          {t('callup.kickOff', { time: formatDateTime(data.kickOff) })}
+          <span className={`status-pill status-${(status ?? 'NEW').toLowerCase()}`}>{t(`callup.statuses.${status ?? 'NEW'}`)}</span>
+        </>}
+        actions={<Link className="btn" to={`/events/${eventId}`}><Icon name="chevronLeft" size={18} />{t('common.back')}</Link>}
+      />
+      <div className="progress-card" aria-hidden="true">
+        <div className="progress-track">
+          <span className={`progress-fill${sizeOk ? ' ok' : ''}`} style={{ width: `${Math.min(count / MAX_PLAYERS, 1) * 100}%` }} />
+          <span className="progress-min" style={{ left: `${(MIN_PLAYERS / MAX_PLAYERS) * 100}%` }} />
+        </div>
+      </div>
       {status === 'CANCELLED' && <p className="alert alert-error">{t('callup.cancelled')}</p>}
       <div className="grid-2">
         <Card title={t('callup.squad')} actions={<span className={`pill ${sizeOk ? 'pill-ok' : 'pill-warn'}`}>{t('callup.selected', { count, min: MIN_PLAYERS, max: MAX_PLAYERS })}</span>}>
@@ -78,9 +90,9 @@ function CallUpBuilder({ eventId, data, actions }: {
             <fieldset key={g.status} className="group" disabled={!editable}>
               <legend><StatusBadge status={g.status} /> ({g.players.length})</legend>
               {g.players.map((p) => (
-                <label key={p.playerId} className="check player-check">
+                <label key={p.playerId} className={`player-check${selected.has(p.playerId) ? ' is-selected' : ''}`}>
                   <input type="checkbox" checked={selected.has(p.playerId)} onChange={() => toggle(p)} />
-                  <span>{p.shirtNumber ? `${p.shirtNumber}. ` : ''}{p.name}</span>
+                  <span className="player-name">{p.shirtNumber ? `${p.shirtNumber}. ` : ''}{p.name}</span>
                   {selected.get(p.playerId) && <span className="pill pill-warn">{t('callup.override')}</span>}
                 </label>
               ))}

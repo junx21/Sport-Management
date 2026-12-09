@@ -5,6 +5,13 @@ import { client, unwrap, type Schemas } from '../../api/client';
 import { EmptyState, ErrorAlert, Loading, PageHeader } from '../../components/ui';
 import { formatDateTime } from '../../lib/dates';
 import { linkPath } from './linkPath';
+import { Icon, type IconName } from '../../components/Icon';
+
+const ICONS: Record<string, IconName> = {
+  CALL_UP_PUBLISHED: 'clipboard', LINE_UP_PUBLISHED: 'trophy', EVENT_CREATED: 'calendar', EVENT_CHANGED: 'calendar',
+  EVENT_CANCELLED: 'x', ANNOUNCEMENT: 'megaphone', AVAILABILITY_REMINDER: 'clock', PARENT_LINK_REQUESTED: 'users',
+};
+const iconOf = (type: string): IconName => ICONS[type] ?? 'bell';
 
 /** In-app inbox (UC-13, UC-14). One tap opens the event (NFR-U1). */
 export function NotificationsPage() {
@@ -36,9 +43,12 @@ export function NotificationsPage() {
         {list.data?.map((n) => (
           <li key={n.id}>
             <button type="button" className={`notification${n.read ? '' : ' unread'}`} onClick={() => open(n)}>
-              <strong>{n.title}</strong>
-              <span>{n.body}</span>
-              <span className="muted small">{formatDateTime(n.createdAt)}</span>
+              <span className={`notification-icon type-${n.type.toLowerCase()}`}><Icon name={iconOf(n.type)} /></span>
+              <span className="notification-text">
+                <strong>{n.title}</strong>
+                <span>{n.body}</span>
+                <span className="muted small">{formatDateTime(n.createdAt)}</span>
+              </span>
             </button>
           </li>
         ))}

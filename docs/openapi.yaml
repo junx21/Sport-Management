@@ -889,6 +889,7 @@ components:
         players: { type: array, maxItems: 40, items: { $ref: '#/components/schemas/SelectionRequest' } }
         meetingPoint: { type: string, maxLength: 150 }
         meetingTime: { type: string, format: date-time }
+        version: { type: integer, description: 'Version the coach edited (optimistic locking, IT-10). A newer one on the server gives 409.' }
     SlotRequest:
       type: object
       required: [playerId, role]
