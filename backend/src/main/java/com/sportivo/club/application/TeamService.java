@@ -32,10 +32,13 @@ import java.util.stream.Collectors;
 @Service
 public class TeamService {
 
+    /** A team must keep at least one coach (UC-02). */
+    private static final int MIN_COACHES = 1;
+
     private final TeamRepository teams;
-    private final TeamStaffRepository staff;
+    private final TeamStaffRepository staffRepository;
     private final TeamPlayerRepository teamPlayers;
-    private final SquadService squad;
+    private final SquadService squadService;
     private final InvitationService invitations;
     private final UserDirectory users;
     private final AuthorizationService authz;
@@ -45,9 +48,9 @@ public class TeamService {
                        SquadService squad, InvitationService invitations, UserDirectory users,
                        AuthorizationService authz, CurrentUser currentUser) {
         this.teams = teams;
-        this.staff = staff;
+        this.staffRepository = staff;
         this.teamPlayers = teamPlayers;
-        this.squad = squad;
+        this.squadService = squad;
         this.invitations = invitations;
         this.users = users;
         this.authz = authz;
@@ -56,25 +59,25 @@ public class TeamService {
 
     @Transactional(readOnly = true)
     public List<TeamView> myTeams() {
-        return teams.findVisibleTo(currentUser.id()).stream().map(squad::toView).toList();
+        return teams.findVisibleTo(currentUser.id()).stream().map(squadService::toView).toList();
     }
 
     @Transactional(readOnly = true)
     public TeamView get(Long teamId) {
         authz.requireMemberOfTeam(teamId);
-        return squad.team(teamId);
+        return squadService.team(teamId);
     }
 
     @Transactional(readOnly = true)
     public List<SquadMember> squad(Long teamId) {
         authz.requireMemberOfTeam(teamId);
-        return squad.squad(teamId);
+        return squadService.squad(teamId);
     }
 
     @Transactional(readOnly = true)
     public List<StaffView> staff(Long teamId) {
         authz.requireMemberOfTeam(teamId);
-        List<TeamStaff> members = staff.findByTeamId(teamId);
+        List<TeamStaff> members = staffRepository.findByTeamId(teamId);
         Map<Long, UserView> byId = users.findAll(members.stream().map(TeamStaff::getUserId).toList()).stream()
                 .collect(Collectors.toMap(UserView::id, Function.identity()));
         return members.stream().map(s -> {
@@ -93,7 +96,7 @@ public class TeamService {
         requireTeam(teamId);
         Optional<UserView> user = users.findByEmail(email.trim());
         if (user.isPresent()) {
-            staff.save(new TeamStaff(teamId, user.get().id(), role));
+            staffRepository.save(new TeamStaff(teamId, user.get().id(), role));
             return Optional.empty();
         }
         return Optional.of(invitations.createUnchecked(teamId, email, InvitationRole.COACH));
@@ -102,10 +105,10 @@ public class TeamService {
     @Transactional
     public void removeStaff(Long teamId, Long userId) {
         authz.requireStaffOrManagerOfTeam(teamId);
-        if (staff.findByTeamId(teamId).size() <= 1) {
+        if (staffRepository.findByTeamId(teamId).size() <= MIN_COACHES) {
             throw new BusinessRuleException("LAST_COACH", "A team must keep at least one coach.");
         }
-        staff.deleteById(new TeamStaff.Id(teamId, userId));
+        staffRepository.deleteById(new TeamStaff.Id(teamId, userId));
     }
 
     @Transactional
@@ -126,7 +129,9 @@ public class TeamService {
     @Transactional
     public void addPlayerToTeam(Long teamId, Long playerId) {
         Team team = requireTeam(teamId);
-        if (teamPlayers.existsById(new TeamPlayer.Id(teamId, playerId))) return;
+        if (teamPlayers.existsById(new TeamPlayer.Id(teamId, playerId))) {
+            return;
+        }
         if (teams.playerInOtherTeamOfSameSeasonAndCategory(playerId, team.getSeasonId(), team.getCategory(), teamId)) {
             throw new BusinessRuleException("PLAYER_ALREADY_IN_CATEGORY",
                     "The player already belongs to another team of this season and category.");

@@ -1,5 +1,6 @@
 package com.sportivo.calendar.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.BaseEntity;
 import com.sportivo.shared.domain.BusinessRuleException;
 import com.sportivo.shared.domain.ConflictException;
@@ -27,7 +28,7 @@ public class Event extends BaseEntity {
     private Long teamId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = FieldLimits.ENUM)
     private EventType type;
 
     @Column(name = "starts_at", nullable = false)
@@ -36,14 +37,14 @@ public class Event extends BaseEntity {
     @Column(name = "ends_at", nullable = false)
     private Instant endsAt;
 
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false, length = FieldLimits.VENUE)
     private String venue;
 
     @Column(name = "availability_deadline", nullable = false)
     private Instant availabilityDeadline;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = FieldLimits.ENUM)
     private EventStatus status = EventStatus.SCHEDULED;
 
     @OneToOne(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -129,7 +130,9 @@ public class Event extends BaseEntity {
     }
 
     private void requireNotCancelled() {
-        if (isCancelled()) throw new ConflictException("EVENT_CANCELLED", "The event is cancelled.");
+        if (isCancelled()) {
+            throw new ConflictException("EVENT_CANCELLED", "The event is cancelled.");
+        }
     }
 
     public Long getTeamId() { return teamId; }

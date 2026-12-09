@@ -59,29 +59,57 @@ public class AuthorizationService {
     // ---------------------------------------------------------------- requirements
 
     public void requireStaffOfTeam(Long teamId) {
-        if (!isStaffOfTeam(teamId)) throw denied();
+        if (!isStaffOfTeam(teamId)) {
+            throw denied();
+        }
     }
 
     public void requireStaffOrManagerOfTeam(Long teamId) {
         long user = currentUser.id();
-        if (!queries.isStaffOfTeam(user, teamId) && !queries.isManagerOfTeam(user, teamId)) throw denied();
+        if (!queries.isStaffOfTeam(user, teamId) && !queries.isManagerOfTeam(user, teamId)) {
+            throw denied();
+        }
     }
 
     public void requireManagerOfClub(Long clubId) {
-        if (!isManagerOfClub(clubId)) throw denied();
+        if (!isManagerOfClub(clubId)) {
+            throw denied();
+        }
     }
 
     public void requireMemberOfTeam(Long teamId) {
-        if (!isMemberOfTeam(teamId)) throw denied();
+        if (!isMemberOfTeam(teamId)) {
+            throw denied();
+        }
     }
 
     public void requireCanActForPlayer(Long playerId) {
-        if (!canActForPlayer(playerId)) throw denied();
+        if (!canActForPlayer(playerId)) {
+            throw denied();
+        }
+    }
+
+    /**
+     * UC-08: who can answer the availability of a player for an event of a team.
+     * The player must belong to the team; the staff can always answer, the player and
+     * the approved parents only for themselves (NFR-S1). Returns true for the staff.
+     */
+    public boolean requireCanAnswerFor(Long teamId, Long playerId) {
+        if (!queries.isPlayerOfTeam(playerId, teamId)) {
+            throw new NotFoundException("Player of the team", playerId);
+        }
+        boolean staff = isStaffOfTeam(teamId);
+        if (!staff) {
+            requireCanActForPlayer(playerId);
+        }
+        return staff;
     }
 
     /** The family of the player or the staff of one of the player's teams. */
     public void requireFamilyOrStaffOfPlayer(Long playerId) {
-        if (!canSeeMedicalReason(playerId)) throw denied();
+        if (!canSeeMedicalReason(playerId)) {
+            throw denied();
+        }
     }
 
     public Long requireStaffOfEvent(Long eventId) {

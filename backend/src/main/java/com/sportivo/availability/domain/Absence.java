@@ -1,5 +1,6 @@
 package com.sportivo.availability.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.BaseEntity;
 import com.sportivo.shared.domain.BusinessRuleException;
 import jakarta.persistence.Column;
@@ -28,10 +29,10 @@ public class Absence extends BaseEntity {
     private LocalDate endDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = FieldLimits.ENUM)
     private AbsenceCategory category;
 
-    @Column(length = 500)
+    @Column(length = Availability.MAX_NOTE_LENGTH)
     private String note;
 
     @Column(name = "created_by", nullable = false)
@@ -42,21 +43,35 @@ public class Absence extends BaseEntity {
 
     public Absence(Long playerId, LocalDate startDate, LocalDate endDate, AbsenceCategory category, String note,
                    Long createdBy) {
-        if (endDate.isBefore(startDate)) {
-            throw new BusinessRuleException("INVALID_RANGE", "The end date must be on or after the start date.");
-        }
-        if (ChronoUnit.DAYS.between(startDate, endDate) > MAX_DAYS) {
-            throw new BusinessRuleException("RANGE_TOO_LONG", "An absence can last at most 180 days.");
-        }
-        if (note != null && note.length() > 500) {
-            throw new BusinessRuleException("NOTE_TOO_LONG", "The note can have at most 500 characters.");
-        }
+        checkRange(startDate, endDate);
         this.playerId = playerId;
         this.startDate = startDate;
         this.endDate = endDate;
         this.category = category;
-        this.note = note == null || note.isBlank() ? null : note.trim();
+        this.note = normaliseNote(note);
         this.createdBy = createdBy;
+    }
+
+    /** UC-09: end on or after the start, and at most 180 days. */
+    static void checkRange(LocalDate startDate, LocalDate endDate) {
+        if (endDate.isBefore(startDate)) {
+            throw new BusinessRuleException("INVALID_RANGE", "The end date must be on or after the start date.");
+        }
+        if (ChronoUnit.DAYS.between(startDate, endDate) > MAX_DAYS) {
+            throw new BusinessRuleException("RANGE_TOO_LONG", "An absence can last at most " + MAX_DAYS + " days.");
+        }
+    }
+
+    /** Trims the note; an empty note is stored as NULL. Rejects notes longer than the column. */
+    static String normaliseNote(String note) {
+        if (note == null || note.isBlank()) {
+            return null;
+        }
+        if (note.length() > Availability.MAX_NOTE_LENGTH) {
+            throw new BusinessRuleException("NOTE_TOO_LONG",
+                    "The note can have at most " + Availability.MAX_NOTE_LENGTH + " characters.");
+        }
+        return note.trim();
     }
 
     public boolean covers(LocalDate day) {

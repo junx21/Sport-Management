@@ -1,8 +1,10 @@
 package com.sportivo.callup.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.club.domain.Position;
 import com.sportivo.shared.domain.BaseEntity;
 import com.sportivo.shared.domain.BusinessRuleException;
+import com.sportivo.shared.domain.ConflictException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,6 +17,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.persistence.Version;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -35,27 +38,32 @@ import java.util.stream.Collectors;
 @Table(name = "call_up")
 public class CallUp extends BaseEntity {
 
-    public static final int MIN_PLAYERS = 11;
-    public static final int MAX_PLAYERS = 18;
+    /** UC-10: a call-up has between 11 and 18 players. */
+    public static final int MIN_SQUAD_SIZE = 11;
+    public static final int MAX_SQUAD_SIZE = 18;
+    /** UC-11: exactly 11 starters and one goalkeeper. */
     public static final int STARTERS = 11;
+    public static final int GOALKEEPERS = 1;
+    /** The meeting must be at least 15 minutes before the kick-off. */
+    public static final Duration MIN_MEETING_MARGIN = Duration.ofMinutes(15);
 
     @Column(name = "event_id", nullable = false, unique = true)
     private Long eventId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = FieldLimits.ENUM)
     private CallUpStatus status = CallUpStatus.DRAFT;
 
     @Transient
     private CallUpState state = new Draft();
 
-    @Column(name = "meeting_point", length = 150)
+    @Column(name = "meeting_point", length = FieldLimits.VENUE)
     private String meetingPoint;
 
     @Column(name = "meeting_time")
     private Instant meetingTime;
 
-    @Column(length = 10)
+    @Column(length = FieldLimits.FORMATION)
     private String formation;
 
     @Column(name = "published_at")
@@ -163,11 +171,11 @@ public class CallUp extends BaseEntity {
 
     // ------------------------------------------------------------------ rules used by the states
 
-    void checkSquadSize(int min, int max) {
+    void checkSquadSize() {
         int size = players.size();
-        if (size < min || size > max) {
-            throw new BusinessRuleException("CALL_UP_SIZE",
-                    "A call-up must have between " + min + " and " + max + " players (now " + size + ").");
+        if (size < MIN_SQUAD_SIZE || size > MAX_SQUAD_SIZE) {
+            throw new BusinessRuleException("CALL_UP_SIZE", "A call-up must have between " + MIN_SQUAD_SIZE
+                    + " and " + MAX_SQUAD_SIZE + " players (now " + size + ").");
         }
     }
 
@@ -175,8 +183,10 @@ public class CallUp extends BaseEntity {
         if (meetingPoint == null || meetingPoint.isBlank() || meetingTime == null) {
             throw new BusinessRuleException("MEETING_REQUIRED", "Meeting point and time are required.");
         }
-        if (kickOff != null && !meetingTime.isBefore(kickOff)) {
-            throw new BusinessRuleException("MEETING_AFTER_KICK_OFF", "The meeting time must be before kick-off.");
+        if (kickOff != null && meetingTime.isAfter(kickOff.minus(MIN_MEETING_MARGIN))) {
+            throw new BusinessRuleException("MEETING_AFTER_KICK_OFF",
+                    "The meeting time must be at least " + MIN_MEETING_MARGIN.toMinutes()
+                            + " minutes before kick-off.");
         }
     }
 
@@ -184,9 +194,10 @@ public class CallUp extends BaseEntity {
         long starters = lineUp.stream().filter(s -> s.getRole() == SlotRole.STARTER).count();
         long goalkeepers = lineUp.stream().filter(LineUpSlot::isStartingGoalkeeper).count();
         if (starters != STARTERS) {
-            throw new BusinessRuleException("STARTERS", "The line-up needs exactly 11 starters (now " + starters + ").");
+            throw new BusinessRuleException("STARTERS",
+                    "The line-up needs exactly " + STARTERS + " starters (now " + starters + ").");
         }
-        if (goalkeepers != 1) {
+        if (goalkeepers != GOALKEEPERS) {
             throw new BusinessRuleException("GOALKEEPER", "The line-up needs exactly one starting goalkeeper.");
         }
     }
@@ -216,6 +227,14 @@ public class CallUp extends BaseEntity {
     private void changeState(CallUpState next) {
         this.state = next;
         this.status = next.status();
+    }
+
+    /** IT-10: the client sends the version it edited; an older one means someone else saved first. */
+    public void checkVersion(Integer expected) {
+        if (expected != null && version != null && !expected.equals(version)) {
+            throw new ConflictException("CONCURRENT_MODIFICATION",
+                    "The call-up was modified by another user. Reload and try again.");
+        }
     }
 
     public Set<Long> playerIds() {

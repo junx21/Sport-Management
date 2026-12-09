@@ -1,6 +1,7 @@
 package com.sportivo.support;
 
 import com.sportivo.shared.infrastructure.MailSender;
+import org.springframework.mail.MailSendException;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -23,7 +24,9 @@ public class FakeMailSender implements MailSender {
     @Override
     public void send(String to, String subject, String html) {
         attempts.incrementAndGet();
-        if (failing.get()) throw new IllegalStateException("SMTP server down");
+        if (failing.get()) {
+            throw new MailSendException("SMTP server down");
+        }
         sent.add(new Sent(to, subject, html));
     }
 

@@ -53,26 +53,33 @@ public class MembershipService {
         Long userId = currentUser.id();
         Long teamId = invitation.getTeamId();
         switch (invitation.getRole()) {
-            case COACH -> {
-                if (!staff.existsById(new TeamStaff.Id(teamId, userId))) {
-                    staff.save(new TeamStaff(teamId, userId, StaffRole.COACH));
-                }
-            }
-            case PLAYER -> {
-                Player player = players.findByUserId(userId).orElseGet(() -> createAdultPlayer(userId, cmd));
-                teamService.addPlayerToTeam(teamId, player.getId());
-            }
-            case PARENT -> {
-                if (cmd.existingPlayerId() != null) {
-                    parentLinks.requestLinkToExistingPlayer(teamId, userId, cmd.existingPlayerId(), cmd.guardianConsent());
-                } else {
-                    requireChildData(cmd);
-                    parentLinks.requestLinkToNewChild(teamId, userId, cmd.firstName(), cmd.lastName(),
-                            cmd.birthDate(), cmd.guardianConsent());
-                }
-            }
+            case COACH -> joinAsCoach(teamId, userId);
+            case PLAYER -> joinAsPlayer(teamId, userId, cmd);
+            case PARENT -> joinAsParent(teamId, userId, cmd);
+            default -> throw new IllegalStateException("Unknown invitation role " + invitation.getRole());
         }
         return teamId;
+    }
+
+    private void joinAsCoach(Long teamId, Long userId) {
+        if (!staff.existsById(new TeamStaff.Id(teamId, userId))) {
+            staff.save(new TeamStaff(teamId, userId, StaffRole.COACH));
+        }
+    }
+
+    private void joinAsPlayer(Long teamId, Long userId, AcceptCommand cmd) {
+        Player player = players.findByUserId(userId).orElseGet(() -> createAdultPlayer(userId, cmd));
+        teamService.addPlayerToTeam(teamId, player.getId());
+    }
+
+    private void joinAsParent(Long teamId, Long userId, AcceptCommand cmd) {
+        if (cmd.existingPlayerId() != null) {
+            parentLinks.requestLinkToExistingPlayer(teamId, userId, cmd.existingPlayerId(), cmd.guardianConsent());
+            return;
+        }
+        requireChildData(cmd);
+        parentLinks.requestLinkToNewChild(teamId, userId, cmd.firstName(), cmd.lastName(), cmd.birthDate(),
+                cmd.guardianConsent());
     }
 
     /** UC-04 rule: players under 14 cannot have their own login. */
@@ -89,7 +96,8 @@ public class MembershipService {
     private static void requireChildData(AcceptCommand cmd) {
         if (cmd.firstName() == null || cmd.firstName().isBlank() || cmd.lastName() == null
                 || cmd.lastName().isBlank() || cmd.birthDate() == null) {
-            throw new BusinessRuleException("PLAYER_DATA_REQUIRED", "First name, last name and birth date are required.");
+            throw new BusinessRuleException("PLAYER_DATA_REQUIRED",
+                    "First name, last name and birth date are required.");
         }
     }
 }

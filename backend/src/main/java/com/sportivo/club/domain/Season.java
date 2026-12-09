@@ -1,5 +1,6 @@
 package com.sportivo.club.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.BaseEntity;
 import com.sportivo.shared.domain.BusinessRuleException;
 import jakarta.persistence.Column;
@@ -12,7 +13,7 @@ import java.time.LocalDate;
 @Table(name = "season")
 public class Season extends BaseEntity {
 
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = FieldLimits.SEASON_LABEL)
     private String label;
 
     @Column(name = "start_date", nullable = false)

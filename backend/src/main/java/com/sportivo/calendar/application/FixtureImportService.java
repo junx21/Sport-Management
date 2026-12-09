@@ -2,6 +2,7 @@ package com.sportivo.calendar.application;
 
 import com.sportivo.calendar.application.CsvFixtureParser.InvalidCsvException;
 import com.sportivo.calendar.application.CsvFixtureParser.ParsedRow;
+import com.sportivo.calendar.application.CsvFixtureParser.SeasonWindow;
 import com.sportivo.calendar.domain.Event;
 import com.sportivo.calendar.domain.EventCreated;
 import com.sportivo.calendar.domain.EventType;
@@ -91,7 +92,9 @@ public class FixtureImportService {
         }
         List<Event> created = new ArrayList<>();
         for (Candidate c : candidates) {
-            if (c.isValid()) created.add(events.save(c.event()));
+            if (c.isValid()) {
+                created.add(events.save(c.event()));
+            }
         }
         Instant now = clock.instant();
         created.forEach(e -> publisher.publishEvent(new EventCreated(e.getId(), teamId, false, now)));
@@ -99,45 +102,51 @@ public class FixtureImportService {
     }
 
     private List<Candidate> validate(Long teamId, byte[] file) {
+        TeamView team = squad.team(teamId);
+        List<ParsedRow> parsed = parse(file, team);
+        Set<String> seenInFile = new HashSet<>();
+        List<Candidate> result = new ArrayList<>();
+        for (ParsedRow row : parsed) {
+            result.add(row.isValid() ? check(teamId, team, row, seenInFile) : new Candidate(row, null, row.errors()));
+        }
+        return result;
+    }
+
+    private List<ParsedRow> parse(byte[] file, TeamView team) {
         if (file == null || file.length == 0) {
             throw new BusinessRuleException("EMPTY_FILE", "The file is empty.");
         }
         if (file.length > MAX_FILE_BYTES) {
             throw new BusinessRuleException("FILE_TOO_LARGE", "The maximum file size is 1 MB.");
         }
-        List<ParsedRow> parsed;
         try {
-            parsed = parser.parse(new String(file, StandardCharsets.UTF_8));
+            return parser.parse(new String(file, StandardCharsets.UTF_8),
+                    new SeasonWindow(team.seasonStart(), team.seasonEnd()));
         } catch (InvalidCsvException e) {
-            throw new BusinessRuleException("INVALID_CSV", e.getMessage());
+            throw new BusinessRuleException("INVALID_CSV", e.getMessage(), e);
         }
-        TeamView team = squad.team(teamId);
-        Set<String> seenInFile = new HashSet<>();
-        List<Candidate> result = new ArrayList<>();
-        for (ParsedRow row : parsed) {
-            List<String> errors = new ArrayList<>(row.errors());
-            Event event = null;
-            if (errors.isEmpty()) {
-                Instant start = row.date().atTime(row.time()).atZone(zone).toInstant();
-                try {
-                    event = eventService.newEvent(teamId,
-                            new EventCommand(EventType.MATCH, start, start.plus(MATCH_DURATION), row.venue(), null,
-                                    row.opponent(), row.homeAway(), null),
-                            start, start.plus(MATCH_DURATION), null);
-                    eventService.checkRules(team, event, null);
-                } catch (BusinessRuleException e) {
-                    errors.add(e.getMessage());
-                }
-                String key = row.date() + "|" + row.opponent().toLowerCase(Locale.ROOT);
-                if (!seenInFile.add(key)) {
-                    errors.add("Duplicate fixture in the file (same date and opponent)");
-                } else if (isDuplicateInDatabase(teamId, row)) {
-                    errors.add("This fixture already exists (same date and opponent)");
-                }
-            }
-            result.add(new Candidate(row, errors.isEmpty() ? event : null, errors));
+    }
+
+    /** Applies the same rules as UC-05 to a row with a valid format, plus duplicate detection. */
+    private Candidate check(Long teamId, TeamView team, ParsedRow row, Set<String> seenInFile) {
+        List<String> errors = new ArrayList<>();
+        Instant start = row.date().atTime(row.time()).atZone(zone).toInstant();
+        Instant end = start.plus(MATCH_DURATION);
+        Event event = null;
+        try {
+            event = eventService.newEvent(teamId, new EventCommand(EventType.MATCH, start, end, row.venue(), null,
+                    row.opponent(), row.homeAway(), null), start, end, null);
+            eventService.checkRules(team, event, null);
+        } catch (BusinessRuleException e) {
+            errors.add(e.getMessage());
         }
-        return result;
+        String key = row.date() + "|" + row.opponent().toLowerCase(Locale.ROOT);
+        if (!seenInFile.add(key)) {
+            errors.add("Duplicate fixture in the file (same date and opponent)");
+        } else if (isDuplicateInDatabase(teamId, row)) {
+            errors.add("This fixture already exists (same date and opponent)");
+        }
+        return new Candidate(row, errors.isEmpty() ? event : null, errors);
     }
 
     private boolean isDuplicateInDatabase(Long teamId, ParsedRow row) {

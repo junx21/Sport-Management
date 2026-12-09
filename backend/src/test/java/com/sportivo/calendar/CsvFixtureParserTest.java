@@ -51,6 +51,28 @@ class CsvFixtureParserTest {
         assertThat(row.errors()).hasSize(5);
     }
 
+    /** UT-09 */
+    @Test
+    void parsesAValidRowInsideTheSeason() {
+        var season = new CsvFixtureParser.SeasonWindow(LocalDate.of(2026, 9, 1), LocalDate.of(2027, 6, 30));
+        List<ParsedRow> rows = parser.parse(
+                "date,time,opponent,venue,home_away\n2026-10-04,11:00,CD Norte,Campo Municipal 2,HOME\n", season);
+        assertThat(rows.get(0).isValid()).isTrue();
+        assertThat(rows.get(0).homeAway()).isEqualTo(HomeAway.HOME);
+    }
+
+    /** UT-10: four errors in the same row, including a date outside the season. */
+    @Test
+    void reportsFourErrorsOfOneRow() {
+        var season = new CsvFixtureParser.SeasonWindow(LocalDate.of(2026, 9, 1), LocalDate.of(2027, 6, 30));
+        List<ParsedRow> rows = parser.parse("date,time,opponent,venue,home_away\n2027-08-01,25:00,,Campo 2,X\n", season);
+        assertThat(rows.get(0).errors()).hasSize(4)
+                .anyMatch(e -> e.contains("outside the season"))
+                .anyMatch(e -> e.contains("time"))
+                .anyMatch(e -> e.contains("opponent"))
+                .anyMatch(e -> e.contains("home_away"));
+    }
+
     @Test
     void ignoresBlankLines() {
         List<ParsedRow> rows = parser.parse("date,time,opponent,venue,home_away\n\n2026-12-12,10:30,R,C,HOME\n\n");

@@ -25,6 +25,8 @@ import java.util.Set;
 public class JwtService {
 
     private static final String ISSUER = "sportivo";
+    /** HS256 needs a key of at least 256 bits. */
+    private static final int MIN_KEY_BYTES = 32;
 
     private final SecretKey key;
     private final Duration accessTokenTtl;
@@ -32,7 +34,7 @@ public class JwtService {
 
     public JwtService(JwtProperties properties, Clock clock) {
         byte[] bytes = Decoders.BASE64.decode(properties.secret());
-        if (bytes.length < 32) {
+        if (bytes.length < MIN_KEY_BYTES) {
             throw new IllegalStateException("JWT_SECRET must be a Base64 key of at least 256 bits");
         }
         this.key = Keys.hmacShaKeyFor(bytes);
@@ -40,7 +42,7 @@ public class JwtService {
         this.clock = clock;
     }
 
-    public Duration accessTokenTtl() {
+    public Duration getAccessTokenTtl() {
         return accessTokenTtl;
     }
 

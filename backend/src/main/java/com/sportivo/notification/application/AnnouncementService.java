@@ -49,7 +49,9 @@ public class AnnouncementService {
     @Transactional
     public AnnouncementView post(Long teamId, String title, String body, boolean pinned) {
         authz.requireStaffOfTeam(teamId);
-        if (pinned) checkPinnedLimit(teamId);
+        if (pinned) {
+            checkPinnedLimit(teamId);
+        }
         Announcement a = announcements.save(new Announcement(teamId, currentUser.id(), title, body, pinned,
                 clock.instant()));
         events.publishEvent(new AnnouncementPosted(a.getId(), teamId, clock.instant()));
@@ -60,7 +62,9 @@ public class AnnouncementService {
     public List<AnnouncementView> ofTeam(Long teamId) {
         authz.requireMemberOfTeam(teamId);
         List<Announcement> list = announcements.findTop50ByTeamIdOrderByPinnedDescCreatedAtDesc(teamId);
-        if (list.isEmpty()) return List.of();
+        if (list.isEmpty()) {
+            return List.of();
+        }
         Map<Long, UserView> authors = users.findAll(list.stream().map(Announcement::getAuthorId).distinct().toList())
                 .stream().collect(Collectors.toMap(UserView::id, Function.identity()));
         return list.stream().map(a -> toView(a, authors)).toList();
@@ -70,7 +74,9 @@ public class AnnouncementService {
     public AnnouncementView setPinned(Long announcementId, boolean pinned) {
         Long teamId = authz.requireStaffOfAnnouncement(announcementId);
         Announcement a = load(announcementId);
-        if (pinned && !a.isPinned()) checkPinnedLimit(teamId);
+        if (pinned && !a.isPinned()) {
+            checkPinnedLimit(teamId);
+        }
         a.setPinned(pinned);
         return toView(a, Map.of());
     }

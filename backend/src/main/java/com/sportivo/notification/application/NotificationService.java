@@ -1,6 +1,5 @@
 package com.sportivo.notification.application;
 
-import com.sportivo.notification.channel.NotificationChannel;
 import com.sportivo.notification.domain.Notification;
 import com.sportivo.notification.domain.NotificationTemplate;
 import com.sportivo.notification.domain.Recipient;
@@ -26,6 +25,8 @@ import java.util.Map;
 public class NotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
+    /** Maximum number of notifications returned by the inbox. */
+    private static final int MAX_PAGE = 100;
 
     public record NotificationView(Long id, String type, String title, String body, String link, Instant createdAt,
                                    boolean read) {
@@ -37,16 +38,18 @@ public class NotificationService {
     private final NotificationRepository repository;
     private final CurrentUser currentUser;
     private final Clock clock;
+    private final DeliveryFailureLog failures;
 
     public NotificationService(List<NotificationChannel> channels, RecipientResolver recipients,
                                TemplateRenderer renderer, NotificationRepository repository, CurrentUser currentUser,
-                               Clock clock) {
+                               Clock clock, DeliveryFailureLog failures) {
         this.channels = channels;
         this.recipients = recipients;
         this.renderer = renderer;
         this.repository = repository;
         this.currentUser = currentUser;
         this.clock = clock;
+        this.failures = failures;
     }
 
     @Transactional
@@ -73,13 +76,22 @@ public class NotificationService {
         }
     }
 
-    /** NFR-R3: a failing channel is logged and never cancels the others or the main operation. */
+    /**
+     * NFR-R3 and W3 (Section 5.3.5): a failing channel never cancels the others or the main
+     * operation. Only DeliveryException is caught: programming errors are not hidden. The
+     * log contains the channel and the user id, never the e-mail address or the content.
+     */
     private void safeDeliver(NotificationChannel channel, Recipient r, RenderedMessage message) {
         try {
             channel.deliver(r, message);
-        } catch (RuntimeException e) {
-            log.error("Channel {} failed for user {} ({}): {}", channel.getClass().getSimpleName(), r.userId(),
-                    message.template(), e.getMessage());
+            failures.delivered(channel.name());
+        } catch (DeliveryException e) {
+            // retries are already exhausted (@Retryable); the other channels must still run (NFR-R3)
+            String name = channel.name();
+            Long userId = r.userId();
+            String reason = e.getMessage();
+            log.warn("Channel {} failed for user {}: {}", name, userId, reason);
+            failures.record(name, userId, message.template(), e);
         }
     }
 
@@ -87,7 +99,8 @@ public class NotificationService {
 
     @Transactional(readOnly = true)
     public List<NotificationView> mine(int limit) {
-        return repository.findByUserIdOrderByCreatedAtDesc(currentUser.id(), PageRequest.of(0, Math.min(limit, 100)))
+        PageRequest page = PageRequest.of(0, Math.min(limit, MAX_PAGE));
+        return repository.findByUserIdOrderByCreatedAtDesc(currentUser.id(), page)
                 .stream().map(NotificationService::toView).toList();
     }
 
@@ -99,7 +112,9 @@ public class NotificationService {
     @Transactional
     public void markRead(Long id) {
         Notification n = repository.findById(id).orElseThrow(() -> new NotFoundException("Notification", id));
-        if (!n.getUserId().equals(currentUser.id())) throw new AccessDeniedException("Not your notification");
+        if (!n.getUserId().equals(currentUser.id())) {
+            throw new AccessDeniedException("Not your notification");
+        }
         n.markRead(clock.instant());
     }
 

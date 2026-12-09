@@ -31,7 +31,11 @@ import java.util.Map;
 @Service
 public class EventService {
 
-    static final int MAX_REPEAT_WEEKS = 52;
+    /** UC-05: weekly trainings can be repeated for at most one year. */
+    public static final int MAX_REPEAT_WEEKS = 52;
+    private static final int DAYS_PER_WEEK = 7;
+    /** The calendar endpoint returns at most a little more than one year. */
+    private static final int MAX_RANGE_DAYS = 400;
 
     private final EventRepository events;
     private final SquadService squad;
@@ -64,9 +68,11 @@ public class EventService {
 
         List<EventView> created = new ArrayList<>();
         for (int week = 0; week < repetitions; week++) {
-            Duration shift = Duration.ofDays(7L * week);
+            Duration shift = Duration.ofDays((long) DAYS_PER_WEEK * week);
             Instant start = cmd.startsAt().plus(shift);
-            if (week > 0 && !inSeason(team, start)) break; // recurrence stops at the end of the season
+            if (week > 0 && !inSeason(team, start)) { // recurrence stops at the end of the season
+                break;
+            }
             Instant deadline = deadlineOffset == null ? null : start.minus(deadlineOffset);
             Event event = newEvent(teamId, cmd, start, cmd.endsAt().plus(shift), deadline);
             checkRules(team, event, null);
@@ -117,7 +123,7 @@ public class EventService {
     /** UC-07: events of the user's teams (parents: teams of their children) in [from, to). */
     @Transactional(readOnly = true)
     public List<EventView> calendar(Instant from, Instant to, Long teamId) {
-        if (!to.isAfter(from) || Duration.between(from, to).toDays() > 400) {
+        if (!to.isAfter(from) || Duration.between(from, to).toDays() > MAX_RANGE_DAYS) {
             throw new BusinessRuleException("INVALID_RANGE", "Invalid date range.");
         }
         List<Long> teamIds;
@@ -127,7 +133,9 @@ public class EventService {
         } else {
             teamIds = squad.teamIdsVisibleTo(currentUser.id());
         }
-        if (teamIds.isEmpty()) return List.of();
+        if (teamIds.isEmpty()) {
+            return List.of();
+        }
         return toViews(events.findCalendar(teamIds, from, to));
     }
 
@@ -141,7 +149,9 @@ public class EventService {
 
     @Transactional(readOnly = true)
     public List<EventView> scheduledEvents(Collection<Long> teamIds, Instant from, Instant to) {
-        if (teamIds.isEmpty()) return List.of();
+        if (teamIds.isEmpty()) {
+            return List.of();
+        }
         return toViews(events.findScheduled(teamIds, from, to));
     }
 

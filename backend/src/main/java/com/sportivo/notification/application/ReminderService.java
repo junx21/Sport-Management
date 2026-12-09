@@ -58,7 +58,9 @@ public class ReminderService {
                 count++;
             }
         }
-        if (count > 0) log.info("Queued {} availability reminders", count);
+        if (count > 0) {
+            log.info("Queued {} availability reminders", count);
+        }
         return count;
     }
 }

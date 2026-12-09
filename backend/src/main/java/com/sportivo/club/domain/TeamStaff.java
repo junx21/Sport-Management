@@ -1,5 +1,6 @@
 package com.sportivo.club.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EmbeddedId;
@@ -18,7 +19,7 @@ public class TeamStaff {
     private Id id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = FieldLimits.ENUM)
     private StaffRole role;
 
     protected TeamStaff() {

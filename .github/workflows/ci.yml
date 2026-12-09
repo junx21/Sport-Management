@@ -81,8 +81,8 @@ jobs:
         with:
           node-version: '22'
       # performance >= 85 with mobile throttling, accessibility >= 90
-      - run: npx --yes @lhci/cli@0.15.x autorun --config=frontend/lighthouserc.json
-        working-directory: .
+      - run: npx --yes @lhci/cli@0.15.x autorun --config=lighthouserc.json
+        working-directory: frontend
         env:
           LHCI_BUILD_CONTEXT__CURRENT_BRANCH: ${{ github.head_ref || github.ref_name }}
 

@@ -1,5 +1,6 @@
 package com.sportivo.security.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.BaseEntity;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -9,6 +10,7 @@ import jakarta.persistence.Table;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Locale;
 
 @Entity
 @Table(name = "app_user")
@@ -16,14 +18,14 @@ public class AppUser extends BaseEntity {
 
     public static final String DELETED_NAME = "Deleted user";
 
-    @Column(nullable = false, length = 254)
+    @Column(nullable = false, length = FieldLimits.EMAIL)
     private String email;
 
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "password_hash", nullable = false, columnDefinition = "char(60)")
     private String passwordHash;
 
-    @Column(name = "full_name", nullable = false, length = 100)
+    @Column(name = "full_name", nullable = false, length = FieldLimits.NAME)
     private String fullName;
 
     @JdbcTypeCode(SqlTypes.CHAR)
@@ -46,7 +48,7 @@ public class AppUser extends BaseEntity {
     }
 
     public AppUser(String email, String passwordHash, String fullName, String locale, Instant now) {
-        this.email = email.trim().toLowerCase();
+        this.email = email.trim().toLowerCase(Locale.ROOT);
         this.passwordHash = passwordHash;
         this.fullName = fullName.trim();
         this.locale = locale == null ? "es" : locale;
@@ -72,9 +74,15 @@ public class AppUser extends BaseEntity {
     }
 
     public void updatePreferences(String locale, Boolean emailReminders, String fullName) {
-        if (locale != null) this.locale = locale;
-        if (emailReminders != null) this.emailReminders = emailReminders;
-        if (fullName != null && !fullName.isBlank()) this.fullName = fullName.trim();
+        if (locale != null) {
+            this.locale = locale;
+        }
+        if (emailReminders != null) {
+            this.emailReminders = emailReminders;
+        }
+        if (fullName != null && !fullName.isBlank()) {
+            this.fullName = fullName.trim();
+        }
     }
 
     public void changePassword(String newPasswordHash) {

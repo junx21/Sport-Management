@@ -1,5 +1,7 @@
 package com.sportivo.club.web.dto;
 
+import com.sportivo.club.application.InvitationService;
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.club.domain.InvitationRole;
 import com.sportivo.club.domain.Position;
 import com.sportivo.club.domain.StaffRole;
@@ -15,44 +17,47 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 
-public final class ClubDtos {
+public interface ClubDtos {
 
-    private ClubDtos() {
+
+    record CreateClubRequest(@NotBlank @Size(max = FieldLimits.NAME) String name,
+                             @NotBlank @Size(max = FieldLimits.NAME) String city) {
     }
 
-    public record CreateClubRequest(@NotBlank @Size(max = 100) String name, @NotBlank @Size(max = 100) String city) {
-    }
-
-    public record CreateSeasonRequest(@NotBlank @Size(max = 20) String label, @NotNull LocalDate startDate,
+    record CreateSeasonRequest(@NotBlank @Size(max = FieldLimits.SEASON_LABEL) String label,
+                               @NotNull LocalDate startDate,
                                       @NotNull LocalDate endDate) {
     }
 
-    public record CreateTeamRequest(@NotNull Long seasonId, @NotBlank @Size(max = 100) String name,
-                                    @NotBlank @Size(max = 30) String category) {
+    record CreateTeamRequest(@NotNull Long seasonId, @NotBlank @Size(max = FieldLimits.NAME) String name,
+                                    @NotBlank @Size(max = FieldLimits.CATEGORY) String category) {
     }
 
-    public record AssignCoachRequest(@NotBlank @Email String email, StaffRole role) {
+    record AssignCoachRequest(@NotBlank @Email String email, StaffRole role) {
     }
 
-    public record UpdateSquadMemberRequest(@Min(1) @Max(99) Short shirtNumber, Position preferredPosition) {
+    record UpdateSquadMemberRequest(@Min(1) @Max(FieldLimits.MAX_SHIRT_NUMBER) Short shirtNumber,
+                                    Position preferredPosition) {
     }
 
-    public record InviteRequest(@NotEmpty @Size(max = 50) List<@NotBlank @Email String> emails,
+    record InviteRequest(@NotEmpty @Size(max = InvitationService.MAX_EMAILS_PER_REQUEST)
+                         List<@NotBlank @Email String> emails,
                                 @NotNull InvitationRole role) {
     }
 
-    public record AcceptInvitationRequest(@Size(max = 100) String firstName, @Size(max = 100) String lastName,
+    record AcceptInvitationRequest(@Size(max = FieldLimits.NAME) String firstName,
+                                   @Size(max = FieldLimits.NAME) String lastName,
                                           @Past LocalDate birthDate, Long existingPlayerId, boolean guardianConsent) {
     }
 
-    public record AcceptInvitationResponse(Long teamId) {
+    record AcceptInvitationResponse(Long teamId) {
     }
 
-    public record AddChildRequest(Long existingPlayerId, @Size(max = 100) String firstName,
-                                  @Size(max = 100) String lastName, @Past LocalDate birthDate,
+    record AddChildRequest(Long existingPlayerId, @Size(max = FieldLimits.NAME) String firstName,
+                                  @Size(max = FieldLimits.NAME) String lastName, @Past LocalDate birthDate,
                                   boolean guardianConsent) {
     }
 
-    public record IdResponse(Long id) {
+    record IdResponse(Long id) {
     }
 }

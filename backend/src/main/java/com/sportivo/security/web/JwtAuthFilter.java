@@ -24,6 +24,8 @@ import java.io.IOException;
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
+    private static final String BEARER = "Bearer ";
+
     private final JwtService jwtService;
 
     public JwtAuthFilter(JwtService jwtService) {
@@ -34,9 +36,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
                                     @NonNull FilterChain chain) throws ServletException, IOException {
         String header = request.getHeader("Authorization");
-        if (header != null && header.startsWith("Bearer ")
+        if (header != null && header.startsWith(BEARER)
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
-            jwtService.parse(header.substring(7)).ifPresent(user -> authenticate(user, request));
+            jwtService.parse(header.substring(BEARER.length())).ifPresent(user -> authenticate(user, request));
         }
         chain.doFilter(request, response);
     }

@@ -1,5 +1,6 @@
 package com.sportivo.club.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.BaseEntity;
 import com.sportivo.shared.domain.BusinessRuleException;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -12,6 +13,7 @@ import jakarta.persistence.Table;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Locale;
 
 /** UC-03: single-use invitation that expires after 7 days. Only the token hash is stored. */
 @Entity
@@ -23,11 +25,11 @@ public class Invitation extends BaseEntity {
     @Column(name = "team_id", nullable = false)
     private Long teamId;
 
-    @Column(nullable = false, length = 254)
+    @Column(nullable = false, length = FieldLimits.EMAIL)
     private String email;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = FieldLimits.ENUM)
     private InvitationRole role;
 
     @JdbcTypeCode(SqlTypes.CHAR)
@@ -45,7 +47,7 @@ public class Invitation extends BaseEntity {
 
     public Invitation(Long teamId, String email, InvitationRole role, String tokenHash, Instant now) {
         this.teamId = teamId;
-        this.email = email.trim().toLowerCase();
+        this.email = email.trim().toLowerCase(Locale.ROOT);
         this.role = role;
         this.tokenHash = tokenHash;
         this.expiresAt = now.plus(VALIDITY);

@@ -1,5 +1,6 @@
 package com.sportivo.club.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.ConflictException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -21,7 +22,7 @@ public class ParentLink {
     private Id id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = FieldLimits.ENUM)
     private ParentLinkStatus status = ParentLinkStatus.PENDING;
 
     /** Guardian consent for the processing of the minor's data (NFR-L1). */

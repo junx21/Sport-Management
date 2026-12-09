@@ -5,7 +5,9 @@ import com.sportivo.notification.application.RecipientResolver;
 import com.sportivo.notification.application.TemplateRenderer;
 import com.sportivo.notification.channel.EmailChannel;
 import com.sportivo.notification.channel.InAppChannel;
-import com.sportivo.notification.channel.NotificationChannel;
+import com.sportivo.notification.application.DeliveryException;
+import com.sportivo.notification.application.DeliveryFailureLog;
+import com.sportivo.notification.application.NotificationChannel;
 import com.sportivo.notification.domain.NotificationTemplate;
 import com.sportivo.notification.domain.Recipient;
 import com.sportivo.notification.domain.RenderedMessage;
@@ -25,6 +27,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
@@ -37,6 +40,7 @@ class NotificationChannelsTest {
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC);
 
+    /** UT-12 */
     @Test
     void inAppCannotBeDisabledButNeedsAnAccount() {
         InAppChannel inApp = new InAppChannel(mock(NotificationRepository.class), clock);
@@ -44,6 +48,7 @@ class NotificationChannelsTest {
         assertThat(inApp.supports(GUEST, NotificationTemplate.INVITATION)).isFalse();
     }
 
+    /** UT-11 */
     @Test
     void emailRespectsThePreferenceExceptForMandatoryTemplates() {
         EmailChannel email = new EmailChannel(new FakeMailSender());
@@ -54,20 +59,26 @@ class NotificationChannelsTest {
                 NotificationTemplate.ANNOUNCEMENT)).isFalse();
     }
 
+    /** W3: a failing channel throws DeliveryException, which is recorded and does not stop the others. */
     @Test
     void aFailingChannelDoesNotStopTheOthers() {
         NotificationRepository repository = mock(NotificationRepository.class);
         FakeMailSender mail = new FakeMailSender();
         mail.fail(true);
         List<NotificationChannel> channels = List.of(new EmailChannel(mail), new InAppChannel(repository, clock));
+        DeliveryFailureLog failures = mock(DeliveryFailureLog.class);
         NotificationService service = new NotificationService(channels, mock(RecipientResolver.class), renderer(),
-                repository, mock(CurrentUser.class), clock);
+                repository, mock(CurrentUser.class), clock, failures);
 
         service.send(List.of(WITH_EMAIL), NotificationTemplate.ANNOUNCEMENT,
                 Map.of("team", "U14", "title", "Hi", "body", "Text"), "/teams/1/announcements");
 
         assertThat(mail.attempts()).isEqualTo(1); // no Spring proxy here, so no retry
         verify(repository).save(any());
+        // W3: the failure is recorded (for the delivery rate of G5) and the in-app delivery is counted
+        verify(failures).record(eq(EmailChannel.CHANNEL_NAME), eq(1L), eq(NotificationTemplate.ANNOUNCEMENT),
+                any(DeliveryException.class));
+        verify(failures).delivered(InAppChannel.CHANNEL_NAME);
     }
 
     @Test

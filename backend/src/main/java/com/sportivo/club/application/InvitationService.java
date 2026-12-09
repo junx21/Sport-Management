@@ -24,6 +24,9 @@ import java.util.List;
 @Service
 public class InvitationService {
 
+    /** Maximum number of e-mails in one invitation request. */
+    public static final int MAX_EMAILS_PER_REQUEST = 50;
+
     private final InvitationRepository invitations;
     private final TeamRepository teams;
     private final ClubRepository clubs;

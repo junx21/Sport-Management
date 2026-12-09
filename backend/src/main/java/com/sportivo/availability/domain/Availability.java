@@ -1,5 +1,6 @@
 package com.sportivo.availability.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.BusinessRuleException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -20,20 +21,21 @@ import java.time.Instant;
 @Table(name = "availability")
 public class Availability {
 
-    public static final int MAX_NOTE = 500;
+    /** UC-08: same value as VARCHAR(500) and the @Size of the DTO (W4). */
+    public static final int MAX_NOTE_LENGTH = FieldLimits.NOTE;
 
     @EmbeddedId
     private Id id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = FieldLimits.ENUM)
     private AvailabilityStatus status;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "reason_category", length = 20)
+    @Column(name = "reason_category", length = FieldLimits.ENUM)
     private ReasonCategory reasonCategory;
 
-    @Column(name = "reason_note", length = MAX_NOTE)
+    @Column(name = "reason_note", length = MAX_NOTE_LENGTH)
     private String reasonNote;
 
     @Column(name = "absence_id")
@@ -57,12 +59,9 @@ public class Availability {
         if (status == AvailabilityStatus.NOT_AVAILABLE && reason == null) {
             throw new BusinessRuleException("REASON_REQUIRED", "A reason is mandatory for 'not available'.");
         }
-        if (note != null && note.length() > MAX_NOTE) {
-            throw new BusinessRuleException("NOTE_TOO_LONG", "The note can have at most 500 characters.");
-        }
         this.status = status;
         this.reasonCategory = reason;
-        this.reasonNote = note == null || note.isBlank() ? null : note.trim();
+        this.reasonNote = Absence.normaliseNote(note);
         this.answeredBy = answeredBy;
         this.answeredAt = now;
         this.absenceId = null;

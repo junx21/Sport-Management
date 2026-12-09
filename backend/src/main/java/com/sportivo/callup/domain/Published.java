@@ -5,7 +5,7 @@ final class Published implements CallUpState {
 
     @Override
     public CallUpState publish(CallUp callUp) { // republish after changes
-        callUp.checkSquadSize(CallUp.MIN_PLAYERS, CallUp.MAX_PLAYERS);
+        callUp.checkSquadSize();
         callUp.checkMeetingBeforeKickOff();
         return this;
     }

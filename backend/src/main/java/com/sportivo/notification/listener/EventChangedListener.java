@@ -30,7 +30,9 @@ public class EventChangedListener {
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void on(EventCreated event) {
-        if (event.notifySquad()) notifySquad(event.eventId(), event.teamId(), NotificationTemplate.EVENT_CREATED);
+        if (event.notifySquad()) {
+            notifySquad(event.eventId(), event.teamId(), NotificationTemplate.EVENT_CREATED);
+        }
     }
 
     @Async

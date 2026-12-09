@@ -57,7 +57,8 @@ public class InvitationController {
     }
 
     @PostMapping("/api/invitations/{token}/accept")
-    public AcceptInvitationResponse accept(@PathVariable String token, @Valid @RequestBody AcceptInvitationRequest req) {
+    public AcceptInvitationResponse accept(@PathVariable String token,
+                                           @Valid @RequestBody AcceptInvitationRequest req) {
         Long teamId = membership.accept(token, new AcceptCommand(req.firstName(), req.lastName(), req.birthDate(),
                 req.existingPlayerId(), req.guardianConsent()));
         return new AcceptInvitationResponse(teamId);

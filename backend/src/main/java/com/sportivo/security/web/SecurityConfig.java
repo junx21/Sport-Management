@@ -21,6 +21,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 
@@ -31,6 +32,11 @@ public class SecurityConfig {
 
     /** NFR-S2: BCrypt with cost 10. */
     public static final int BCRYPT_COST = 10;
+    /** HSTS for one year (NFR-S4). */
+    private static final long HSTS_MAX_AGE_SECONDS = ChronoUnit.YEARS.getDuration().toSeconds();
+
+    private static final String UNAUTHENTICATED_BODY =
+            "{\"status\":401,\"code\":\"UNAUTHENTICATED\",\"message\":\"Authentication required.\"}";
 
     private final JwtAuthFilter jwtAuthFilter;
     private final List<String> allowedOrigins;
@@ -51,7 +57,8 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .headers(h -> h
-                        .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31536000))
+                        .httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true)
+                                .maxAgeInSeconds(HSTS_MAX_AGE_SECONDS))
                         .frameOptions(f -> f.deny())
                         .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
                         // the SPA calls the API with CORS, which is not affected by this header
@@ -67,7 +74,7 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> {
                     res.setStatus(HttpStatus.UNAUTHORIZED.value());
                     res.setContentType("application/json");
-                    res.getWriter().write("{\"status\":401,\"code\":\"UNAUTHENTICATED\",\"message\":\"Authentication required.\"}");
+                    res.getWriter().write(UNAUTHENTICATED_BODY);
                 }))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

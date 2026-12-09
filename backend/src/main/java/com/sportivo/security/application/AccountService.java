@@ -50,7 +50,7 @@ public class AccountService {
 
     @Transactional
     public UserView updatePreferences(String locale, Boolean emailReminders, String fullName) {
-        if (locale != null && !locale.equals("es") && !locale.equals("en")) {
+        if (locale != null && !"es".equals(locale) && !"en".equals(locale)) {
             throw new BusinessRuleException("INVALID_LOCALE", "Supported languages are es and en.");
         }
         AppUser user = load();

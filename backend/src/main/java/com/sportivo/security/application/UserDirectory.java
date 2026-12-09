@@ -20,7 +20,9 @@ public class UserDirectory {
     }
 
     public List<UserView> findAll(Collection<Long> ids) {
-        if (ids.isEmpty()) return List.of();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
         return users.findByIdIn(ids).stream().map(UserView::of).toList();
     }
 

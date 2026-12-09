@@ -92,6 +92,15 @@ class CallUpStateTest {
     }
 
     @Test
+    void meetingMustBeAtLeastFifteenMinutesBeforeKickOff() {
+        CallUp c = new CallUp(1L);
+        assertThatThrownBy(() -> c.publish(players(11), "Gate", KICK_OFF.minusSeconds(10 * 60), KICK_OFF, NOW))
+                .isInstanceOf(BusinessRuleException.class).hasMessageContaining("15 minutes");
+        c.publish(players(11), "Gate", KICK_OFF.minus(CallUp.MIN_MEETING_MARGIN), KICK_OFF, NOW);
+        assertThat(c.getStatus()).isEqualTo(CallUpStatus.PUBLISHED);
+    }
+
+    @Test
     void meetingPointIsRequired() {
         CallUp c = new CallUp(1L);
         assertThatThrownBy(() -> c.publish(players(11), " ", MEETING, KICK_OFF, NOW))

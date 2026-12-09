@@ -1,5 +1,6 @@
 package com.sportivo.club.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -16,10 +17,10 @@ public class Team extends BaseEntity {
     @Column(name = "season_id", nullable = false)
     private Long seasonId;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = FieldLimits.NAME)
     private String name;
 
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false, length = FieldLimits.CATEGORY)
     private String category;
 
     protected Team() {

@@ -84,7 +84,9 @@ public class AbsenceService {
     public List<AbsenceView> ofTeam(Long teamId) {
         authz.requireStaffOfTeam(teamId);
         var playerIds = squad.playerIdsOfTeam(teamId);
-        if (playerIds.isEmpty()) return List.of();
+        if (playerIds.isEmpty()) {
+            return List.of();
+        }
         Map<Long, String> names = squad.playerNames(playerIds);
         return absences.findByPlayerIdInOrderByStartDateDesc(playerIds).stream()
                 .map(a -> toView(a, names.get(a.getPlayerId()))).toList();
@@ -98,10 +100,14 @@ public class AbsenceService {
     public void applyAbsencesToEvent(Long eventId) {
         EventView event = events.summary(eventId);
         availability.deleteAbsenceRowsOfEvent(eventId);
-        if (event.isCancelled()) return;
+        if (event.isCancelled()) {
+            return;
+        }
         LocalDate day = event.startsAt().atZone(zone).toLocalDate();
         var players = squad.playerIdsOfTeam(event.teamId());
-        if (players.isEmpty()) return;
+        if (players.isEmpty()) {
+            return;
+        }
         Instant now = clock.instant();
         for (Absence absence : absences.findCovering(players, day)) {
             Availability row = availability.findById(new Availability.Id(eventId, absence.getPlayerId()))

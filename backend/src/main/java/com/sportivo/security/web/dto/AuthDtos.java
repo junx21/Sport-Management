@@ -1,5 +1,7 @@
 package com.sportivo.security.web.dto;
 
+import com.sportivo.security.domain.PasswordPolicy;
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.security.application.AuthTokens;
 import com.sportivo.security.application.UserView;
 import jakarta.validation.constraints.Email;
@@ -10,25 +12,23 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /** Request and response bodies of the security module. Entities are never returned. */
-public final class AuthDtos {
+public interface AuthDtos {
 
-    private AuthDtos() {
-    }
 
-    public record RegisterRequest(
-            @NotBlank @Email @Size(max = 254) String email,
-            @NotBlank @Size(min = 8, max = 72) String password,
-            @NotBlank @Size(max = 100) String fullName,
+    record RegisterRequest(
+            @NotBlank @Email @Size(max = FieldLimits.EMAIL) String email,
+            @NotBlank @Size(min = PasswordPolicy.MIN_LENGTH, max = PasswordPolicy.MAX_LENGTH) String password,
+            @NotBlank @Size(max = FieldLimits.NAME) String fullName,
             @Pattern(regexp = "es|en") String locale) {
     }
 
-    public record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {
+    record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {
     }
 
-    public record RefreshRequest(@NotBlank String refreshToken) {
+    record RefreshRequest(@NotBlank String refreshToken) {
     }
 
-    public record AuthResponse(String accessToken, String tokenType, long expiresIn, String refreshToken,
+    record AuthResponse(String accessToken, String tokenType, long expiresIn, String refreshToken,
                                UserResponse user) {
 
         public static AuthResponse of(AuthTokens t) {
@@ -37,7 +37,7 @@ public final class AuthDtos {
         }
     }
 
-    public record UserResponse(Long id, String email, String fullName, String locale, boolean emailReminders,
+    record UserResponse(Long id, String email, String fullName, String locale, boolean emailReminders,
                                List<String> roles) {
 
         public static UserResponse of(UserView u, List<String> roles) {
@@ -45,11 +45,12 @@ public final class AuthDtos {
         }
     }
 
-    public record UpdatePreferencesRequest(@Pattern(regexp = "es|en") String locale, Boolean emailReminders,
-                                           @Size(max = 100) String fullName) {
+    record UpdatePreferencesRequest(@Pattern(regexp = "es|en") String locale, Boolean emailReminders,
+                                           @Size(max = FieldLimits.NAME) String fullName) {
     }
 
-    public record ChangePasswordRequest(@NotBlank String currentPassword,
-                                        @NotBlank @Size(min = 8, max = 72) String newPassword) {
+    record ChangePasswordRequest(@NotBlank String currentPassword,
+                                        @NotBlank @Size(min = PasswordPolicy.MIN_LENGTH,
+                                                max = PasswordPolicy.MAX_LENGTH) String newPassword) {
     }
 }

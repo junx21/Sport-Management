@@ -26,7 +26,7 @@ import java.util.List;
 public class ClubService {
 
     private final ClubRepository clubs;
-    private final SeasonRepository seasons;
+    private final SeasonRepository seasonRepository;
     private final TeamRepository teams;
     private final SquadService squad;
     private final AuthorizationService authz;
@@ -35,7 +35,7 @@ public class ClubService {
     public ClubService(ClubRepository clubs, SeasonRepository seasons, TeamRepository teams, SquadService squad,
                        AuthorizationService authz, CurrentUser currentUser) {
         this.clubs = clubs;
-        this.seasons = seasons;
+        this.seasonRepository = seasons;
         this.teams = teams;
         this.squad = squad;
         this.authz = authz;
@@ -58,7 +58,7 @@ public class ClubService {
 
     @Transactional(readOnly = true)
     public List<SeasonView> seasons() {
-        return seasons.findAllByOrderByStartDateDesc().stream().map(ClubService::toView).toList();
+        return seasonRepository.findAllByOrderByStartDateDesc().stream().map(ClubService::toSeasonView).toList();
     }
 
     /** Seasons are shared by all the clubs; only club managers can create them. */
@@ -67,21 +67,24 @@ public class ClubService {
         if (clubs.findByManagerIdOrderByName(currentUser.id()).isEmpty()) {
             throw new AccessDeniedException("Only club managers can create seasons");
         }
-        if (seasons.existsByLabel(label.trim())) {
+        if (seasonRepository.existsByLabel(label.trim())) {
             throw new BusinessRuleException("SEASON_EXISTS", "The season " + label + " already exists.");
         }
-        return toView(seasons.save(new Season(label, start, end)));
+        return toSeasonView(seasonRepository.save(new Season(label, start, end)));
     }
 
     @Transactional
     public TeamView createTeam(Long clubId, Long seasonId, String name, String category) {
         authz.requireManagerOfClub(clubId);
-        if (!seasons.existsById(seasonId)) throw new NotFoundException("Season", seasonId);
+        if (!seasonRepository.existsById(seasonId)) {
+            throw new NotFoundException("Season", seasonId);
+        }
         try {
             Team team = teams.saveAndFlush(new Team(clubId, seasonId, name, category));
             return squad.toView(team);
         } catch (DataIntegrityViolationException e) {
-            throw new BusinessRuleException("TEAM_EXISTS", "The club already has a team with this name in this season.");
+            throw new BusinessRuleException("TEAM_EXISTS",
+                    "The club already has a team with this name in this season.", e);
         }
     }
 
@@ -95,7 +98,7 @@ public class ClubService {
         return new ClubView(c.getId(), c.getName(), c.getCity(), c.getSport());
     }
 
-    private static SeasonView toView(Season s) {
+    private static SeasonView toSeasonView(Season s) {
         return new SeasonView(s.getId(), s.getLabel(), s.getStartDate(), s.getEndDate());
     }
 }

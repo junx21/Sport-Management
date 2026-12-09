@@ -52,7 +52,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiError> integrity(DataIntegrityViolationException e, HttpServletRequest req) {
-        log.debug("Integrity violation", e);
+        if (log.isDebugEnabled()) {
+            log.debug("Integrity violation: {}", e.getMostSpecificCause().getMessage());
+        }
         return build(HttpStatus.CONFLICT, "DATA_INTEGRITY", "The data violates a database constraint.", req);
     }
 
@@ -82,8 +84,8 @@ public class GlobalExceptionHandler {
         Map<String, String> fields = new LinkedHashMap<>();
         e.getBindingResult().getFieldErrors()
                 .forEach(f -> fields.putIfAbsent(f.getField(), f.getDefaultMessage()));
-        ApiError body = new ApiError(Instant.now(), 400, "VALIDATION_ERROR", "Invalid request.",
-                req.getRequestURI(), fields);
+        ApiError body = new ApiError(Instant.now(), HttpStatus.BAD_REQUEST.value(), "VALIDATION_ERROR",
+                "Invalid request.", req.getRequestURI(), fields);
         return ResponseEntity.badRequest().body(body);
     }
 

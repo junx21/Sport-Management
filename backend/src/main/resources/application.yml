@@ -58,6 +58,9 @@ sportivo:
   zone: Europe/Madrid
 
 management:
+  health:
+    mail:
+      enabled: false   # NFR-R3: a mail server problem must not mark the API as down
   endpoints:
     web:
       exposure:

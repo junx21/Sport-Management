@@ -123,7 +123,9 @@ public class ParentLinkService {
         authz.requireStaffOfTeam(teamId);
         var playerIds = teamPlayers.findByTeamId(teamId).stream()
                 .map(TeamPlayer::getPlayerId).toList();
-        if (playerIds.isEmpty()) return List.of();
+        if (playerIds.isEmpty()) {
+            return List.of();
+        }
         List<ParentLink> pending = links.findByPlayersAndStatus(playerIds, ParentLinkStatus.PENDING);
         return toViews(pending);
     }
@@ -143,7 +145,9 @@ public class ParentLinkService {
     @Transactional(readOnly = true)
     public List<ChildView> myChildren() {
         List<ParentLink> mine = links.findByParent(currentUser.id());
-        if (mine.isEmpty()) return List.of();
+        if (mine.isEmpty()) {
+            return List.of();
+        }
         Map<Long, Player> byId = players.findByIdIn(mine.stream().map(ParentLink::getPlayerId).toList()).stream()
                 .collect(Collectors.toMap(Player::getId, Function.identity()));
         return mine.stream().map(l -> {
@@ -177,13 +181,17 @@ public class ParentLinkService {
     }
 
     private ParentLink loadForStaff(Long parentUserId, Long playerId) {
-        if (!authz.isStaffOfPlayer(playerId)) throw new AccessDeniedException("Only coaches of the player");
+        if (!authz.isStaffOfPlayer(playerId)) {
+            throw new AccessDeniedException("Only coaches of the player");
+        }
         return links.findById(new ParentLink.Id(parentUserId, playerId))
                 .orElseThrow(() -> new NotFoundException("Parent link", parentUserId + "/" + playerId));
     }
 
     private List<ParentLinkView> toViews(List<ParentLink> list) {
-        if (list.isEmpty()) return List.of();
+        if (list.isEmpty()) {
+            return List.of();
+        }
         Map<Long, UserView> parents = users.findAll(list.stream().map(ParentLink::getParentUserId).toList()).stream()
                 .collect(Collectors.toMap(UserView::id, Function.identity()));
         Map<Long, Player> kids = players.findByIdIn(list.stream().map(ParentLink::getPlayerId).toList()).stream()

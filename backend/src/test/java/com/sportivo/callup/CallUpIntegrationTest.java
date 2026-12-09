@@ -4,6 +4,7 @@ import com.sportivo.support.IntegrationTest;
 import com.sportivo.support.TestData.Team;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -12,6 +13,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -149,6 +152,55 @@ class CallUpIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
         mvc.perform(postAs(team.coach(), null, "/api/events/{e}/callup/cancel", match))
                 .andExpect(status().isConflict());
+    }
+
+    /** IT-08: the composite FK of line_up_slot rejects a player who is not called up, whatever the code does. */
+    @Test
+    void theDatabaseRejectsALineUpSlotOfAPlayerWhoIsNotCalledUp() throws Exception {
+        mvc.perform(postAs(team.coach(), callUp(available(11), false), "/api/events/{e}/callup/publish", match))
+                .andExpect(status().isOk());
+        long callUpId = data.jdbc().queryForObject("select id from call_up where event_id = ?", Long.class, match);
+        long notCalledUp = team.players()[14];
+        assertThatThrownBy(() -> data.jdbc().update(
+                "insert into line_up_slot (call_up_id, player_id, role) values (?, ?, 'SUB')", callUpId, notCalledUp))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    /** IT-09 (NFR-R3): the call-up is published even if the mail server fails; 3 attempts per e-mail. */
+    @Test
+    void aFailingMailServerDoesNotBlockTheCallUp() throws Exception {
+        mail.fail(true);
+        List<Long> players = new ArrayList<>(available(11));
+        players.add(team.child());
+        data.answer(match, team.child(), "AVAILABLE", null, team.parent());
+        mvc.perform(postAs(team.coach(), callUp(players, false), "/api/events/{e}/callup/publish", match))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PUBLISHED"));
+        // the parent is the only recipient with an account: in-app stored, e-mail tried 3 times
+        await().atMost(Duration.ofSeconds(10)).until(() -> mail.attempts() == 3);
+        await().atMost(Duration.ofSeconds(5)).until(() -> data.jdbc().queryForObject(
+                "select count(*) from delivery_failure where channel = 'email'", Integer.class) == 1);
+        assertThat(data.jdbc().queryForObject(
+                "select count(*) from notification where user_id = ? and type = 'CALL_UP_PUBLISHED'",
+                Integer.class, team.parent())).isEqualTo(1);
+        assertThat(data.jdbc().queryForObject("select status from call_up where event_id = ?", String.class, match))
+                .isEqualTo("PUBLISHED");
+    }
+
+    /** IT-10: two coaches edit the same version; the second one gets 409 (optimistic locking). */
+    @Test
+    void concurrentEditsOfACallUpGetAConflict() throws Exception {
+        String saved = mvc.perform(putAs(team.coach(), callUp(available(11), false), "/api/events/{e}/callup", match))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        int version = json.readTree(saved).get("version").asInt();
+
+        Map<String, Object> first = callUp(available(12), false);
+        first.put("version", version);
+        Map<String, Object> second = callUp(available(13), false);
+        second.put("version", version);
+        mvc.perform(putAs(team.coach(), first, "/api/events/{e}/callup", match)).andExpect(status().isOk());
+        mvc.perform(putAs(team.coach(), second, "/api/events/{e}/callup", match))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONCURRENT_MODIFICATION"));
     }
 
     @Test

@@ -4,6 +4,8 @@ import com.sportivo.support.IntegrationTest;
 import com.sportivo.support.TestData.Team;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 import java.util.Map;
@@ -40,6 +42,40 @@ class AuthorizationIntegrationTest extends IntegrationTest {
                 "/api/events/{e}/availability/{p}", match, otherChild)).andExpect(status().isForbidden());
         mvc.perform(putAs(home.parent(), Map.of("status", "AVAILABLE"),
                 "/api/events/{e}/availability/{p}", match, home.child())).andExpect(status().isOk());
+    }
+
+    /** IT-04 (Figure 5.2): every forbidden role gets 403 and nothing is stored. */
+    @ParameterizedTest(name = "{0} cannot answer for the child")
+    @ValueSource(strings = {"parentOfAnotherFamily", "playerOfSameTeam", "coachOfAnotherTeam"})
+    void forbiddenRolesGet403AndNothingIsStored(String role) throws Exception {
+        long user = switch (role) {
+            case "parentOfAnotherFamily" -> otherParent;
+            case "playerOfSameTeam" -> {
+                long adult = data.user("adult-" + System.nanoTime() + "@test.com");
+                data.player(home.team(), "Adult", adult, java.time.LocalDate.of(2000, 1, 1));
+                yield adult;
+            }
+            default -> other.coach();
+        };
+        mvc.perform(putAs(user, Map.of("status", "AVAILABLE"), "/api/events/{e}/availability/{p}",
+                match, home.child())).andExpect(status().isForbidden());
+        Integer rows = data.jdbc().queryForObject(
+                "select count(*) from availability where event_id = ? and player_id = ?", Integer.class,
+                match, home.child());
+        org.assertj.core.api.Assertions.assertThat(rows).isZero();
+    }
+
+    /** IT-05: the medical reason of a child is not shown to another player of the team. */
+    @Test
+    void anotherPlayerDoesNotSeeTheMedicalReason() throws Exception {
+        data.answer(match, home.child(), "NOT_AVAILABLE", "MEDICAL", home.parent());
+        long adult = data.user("player9@test.com");
+        long player9 = data.player(home.team(), "Nine", adult, java.time.LocalDate.of(2000, 1, 1));
+        mvc.perform(getAs(adult, "/api/events/{e}/availability", match))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.players.length()").value(1))
+                .andExpect(jsonPath("$.players[0].playerId").value(player9))
+                .andExpect(jsonPath("$.players[0].reasonCategory").doesNotExist());
     }
 
     @Test

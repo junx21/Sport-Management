@@ -50,7 +50,9 @@ public class TemplateRenderer {
     }
 
     private String format(Object value, Locale locale) {
-        if (value == null) return "";
+        if (value == null) {
+            return "";
+        }
         if (value instanceof Instant instant) {
             return DateTimeFormatter.ofLocalizedDateTime(FormatStyle.FULL, FormatStyle.SHORT)
                     .withLocale(locale).withZone(zone).format(instant);

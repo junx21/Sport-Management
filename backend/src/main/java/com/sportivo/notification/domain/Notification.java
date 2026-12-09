@@ -1,5 +1,6 @@
 package com.sportivo.notification.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -18,16 +19,16 @@ public class Notification extends BaseEntity {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false, length = FieldLimits.NOTIFICATION_TYPE)
     private String type;
 
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false, length = FieldLimits.TITLE)
     private String title;
 
-    @Column(nullable = false, length = 2000)
+    @Column(nullable = false, length = FieldLimits.BODY)
     private String body;
 
-    @Column(length = 255)
+    @Column(length = FieldLimits.LINK)
     private String link;
 
     @Column(name = "created_at", nullable = false)
@@ -43,15 +44,17 @@ public class Notification extends BaseEntity {
         Notification n = new Notification();
         n.userId = userId;
         n.type = m.template().name();
-        n.title = truncate(m.subject(), 150);
-        n.body = truncate(m.text(), 2000);
-        n.link = m.link() == null ? null : truncate(m.link(), 255);
+        n.title = truncate(m.subject(), FieldLimits.TITLE);
+        n.body = truncate(m.text(), FieldLimits.BODY);
+        n.link = m.link() == null ? null : truncate(m.link(), FieldLimits.LINK);
         n.createdAt = now;
         return n;
     }
 
     public void markRead(Instant now) {
-        if (readAt == null) readAt = now;
+        if (readAt == null) {
+            readAt = now;
+        }
     }
 
     private static String truncate(String s, int max) {

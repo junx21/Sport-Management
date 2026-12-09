@@ -60,7 +60,8 @@ public class AuthService {
         if (users.existsByEmail(email.trim())) {
             throw new BusinessRuleException("EMAIL_TAKEN", "There is already an account with this e-mail.");
         }
-        AppUser user = users.save(new AppUser(email, passwordEncoder.encode(password), fullName, locale, clock.instant()));
+        String hash = passwordEncoder.encode(password);
+        AppUser user = users.save(new AppUser(email, hash, fullName, locale, clock.instant()));
         return issueTokens(user);
     }
 
@@ -80,7 +81,8 @@ public class AuthService {
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
             user.registerFailedAttempt(now, securityProperties.maxFailedAttempts(),
                     Duration.ofMinutes(securityProperties.lockMinutes()));
-            log.info("Failed login for user {}", user.getId());
+            Long userId = user.getId();
+            log.info("Failed login for user {}", userId);
             throw new BadCredentialsException("Bad credentials");
         }
         user.registerSuccessfulLogin();
@@ -97,8 +99,9 @@ public class AuthService {
         RefreshToken token = refreshTokens.findByTokenHash(TokenHasher.sha256(rawRefreshToken))
                 .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
         if (token.isRevoked()) {
-            refreshTokens.revokeAllOfUser(token.getUserId(), now);
-            log.warn("Reuse of a revoked refresh token for user {}", token.getUserId());
+            Long userId = token.getUserId();
+            refreshTokens.revokeAllOfUser(userId, now);
+            log.warn("Reuse of a revoked refresh token for user {}", userId);
             throw new BadCredentialsException("Invalid refresh token");
         }
         if (!token.isActive(now)) {
@@ -128,7 +131,7 @@ public class AuthService {
         String rawRefresh = TokenHasher.newToken();
         refreshTokens.save(new RefreshToken(user.getId(), TokenHasher.sha256(rawRefresh),
                 clock.instant().plus(Duration.ofDays(jwtProperties.refreshTokenDays()))));
-        return new AuthTokens(access, jwtService.accessTokenTtl().toSeconds(), rawRefresh,
+        return new AuthTokens(access, jwtService.getAccessTokenTtl().toSeconds(), rawRefresh,
                 UserView.of(user), userRoles);
     }
 }

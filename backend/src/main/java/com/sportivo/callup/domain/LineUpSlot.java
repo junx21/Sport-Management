@@ -1,5 +1,6 @@
 package com.sportivo.callup.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.club.domain.Position;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -20,7 +21,7 @@ public class LineUpSlot {
     private Id id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 10)
+    @Column(nullable = false, length = FieldLimits.SHORT_ENUM)
     private SlotRole role;
 
     @Enumerated(EnumType.STRING)

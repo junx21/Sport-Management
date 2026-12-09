@@ -10,7 +10,7 @@ final class Draft implements CallUpState {
 
     @Override
     public CallUpState publish(CallUp callUp) {
-        callUp.checkSquadSize(CallUp.MIN_PLAYERS, CallUp.MAX_PLAYERS); // UC-10
+        callUp.checkSquadSize(); // UC-10
         callUp.checkMeetingBeforeKickOff();
         return new Published();
     }

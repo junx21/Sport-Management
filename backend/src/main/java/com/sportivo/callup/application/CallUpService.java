@@ -41,6 +41,9 @@ import java.util.stream.Collectors;
 @Service
 public class CallUpService {
 
+    /** Maximum number of players in one request: more than any squad. */
+    public static final int MAX_SELECTION = 40;
+
     /** Only these can be selected without an explicit override (UC-10). */
     private static final Set<SquadStatus> SELECTABLE = EnumSet.of(SquadStatus.AVAILABLE, SquadStatus.DOUBTFUL);
 
@@ -48,7 +51,7 @@ public class CallUpService {
     public record Selection(Long playerId, boolean override) {
     }
 
-    public record CallUpCommand(List<Selection> players, String meetingPoint, Instant meetingTime) {
+    public record CallUpCommand(List<Selection> players, String meetingPoint, Instant meetingTime, Integer version) {
     }
 
     private final CallUpRepository callUps;
@@ -86,20 +89,25 @@ public class CallUpService {
         EventView event = requireMatch(eventId);
         authz.requireStaffOfTeam(event.teamId());
         CallUp callUp = loadOrCreate(eventId);
+        callUp.checkVersion(cmd.version());
         callUp.saveDraft(validateSelection(event, cmd.players()), cmd.meetingPoint(), cmd.meetingTime());
-        return toBoard(event, Optional.of(callUps.save(callUp)));
+        // flush so the board returns the new version (optimistic locking, IT-10)
+        return toBoard(event, Optional.of(callUps.saveAndFlush(callUp)));
     }
 
     @Transactional
     public CallUpBoard publish(Long eventId, CallUpCommand cmd) {
         EventView event = requireMatch(eventId);
         authz.requireStaffOfTeam(event.teamId());
-        if (event.isCancelled()) throw new ConflictException("EVENT_CANCELLED", "The match is cancelled.");
+        if (event.isCancelled()) {
+            throw new ConflictException("EVENT_CANCELLED", "The match is cancelled.");
+        }
         CallUp callUp = loadOrCreate(eventId);
+        callUp.checkVersion(cmd.version());
         // the state of the call-up decides if it can be published (Section 4.2.3)
         Set<Long> affected = callUp.publish(validateSelection(event, cmd.players()), cmd.meetingPoint(),
                 cmd.meetingTime(), event.startsAt(), clock.instant());
-        callUps.save(callUp);
+        callUps.saveAndFlush(callUp);
         if (!affected.isEmpty()) {
             publisher.publishEvent(new CallUpPublished(callUp.getId(), eventId, affected, clock.instant()));
         }
@@ -165,7 +173,9 @@ public class CallUpService {
                 throw new NotFoundException("Player of the team", s.playerId());
             }
             boolean selectable = SELECTABLE.contains(statuses.get(s.playerId()));
-            if (!selectable && !s.override()) needOverride.add(s.playerId());
+            if (!selectable && !s.override()) {
+                needOverride.add(s.playerId());
+            }
             result.put(s.playerId(), !selectable && s.override());
         }
         if (!needOverride.isEmpty()) {

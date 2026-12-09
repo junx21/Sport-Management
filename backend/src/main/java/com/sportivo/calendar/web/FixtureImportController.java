@@ -26,7 +26,8 @@ public class FixtureImportController {
     }
 
     @PostMapping(value = "/api/teams/{teamId}/fixtures/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ImportPreview preview(@PathVariable Long teamId, @RequestPart("file") MultipartFile file) throws IOException {
+    public ImportPreview preview(@PathVariable Long teamId, @RequestPart("file") MultipartFile file)
+            throws IOException {
         return imports.preview(teamId, file.getBytes());
     }
 

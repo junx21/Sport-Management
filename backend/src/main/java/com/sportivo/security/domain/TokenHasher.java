@@ -11,12 +11,14 @@ import java.util.HexFormat;
 public final class TokenHasher {
 
     private static final SecureRandom RANDOM = new SecureRandom();
+    /** 256 bits of randomness. */
+    private static final int TOKEN_BYTES = 32;
 
     private TokenHasher() {
     }
 
     public static String newToken() {
-        byte[] bytes = new byte[32];
+        byte[] bytes = new byte[TOKEN_BYTES];
         RANDOM.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }

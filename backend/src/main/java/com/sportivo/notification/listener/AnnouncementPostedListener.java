@@ -33,7 +33,8 @@ public class AnnouncementPostedListener {
     public void on(AnnouncementPosted event) {
         Announcement a = announcements.load(event.announcementId());
         String team = squad.team(event.teamId()).name();
-        notifications.notifyPlayersAndGuardians(squad.playerIdsOfTeam(event.teamId()), NotificationTemplate.ANNOUNCEMENT,
+        notifications.notifyPlayersAndGuardians(squad.playerIdsOfTeam(event.teamId()),
+                NotificationTemplate.ANNOUNCEMENT,
                 Map.of("team", team, "title", a.getTitle(), "body", a.getBody()),
                 "/teams/" + event.teamId() + "/announcements");
     }

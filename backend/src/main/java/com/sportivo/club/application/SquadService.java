@@ -87,7 +87,9 @@ public class SquadService {
 
     public List<SquadMember> squad(Long teamId) {
         List<TeamPlayer> members = teamPlayers.findByTeamId(teamId);
-        if (members.isEmpty()) return List.of();
+        if (members.isEmpty()) {
+            return List.of();
+        }
         Map<Long, Player> byId = players.findByIdIn(members.stream().map(TeamPlayer::getPlayerId).toList())
                 .stream().collect(Collectors.toMap(Player::getId, Function.identity()));
         LocalDate today = LocalDate.now(clock.withZone(zone));
@@ -124,7 +126,9 @@ public class SquadService {
     }
 
     public Map<Long, String> playerNames(Collection<Long> playerIds) {
-        if (playerIds.isEmpty()) return Map.of();
+        if (playerIds.isEmpty()) {
+            return Map.of();
+        }
         return players.findByIdIn(playerIds).stream()
                 .collect(Collectors.toMap(Player::getId, Player::fullName));
     }
@@ -135,10 +139,14 @@ public class SquadService {
      */
     public Map<Long, Set<Long>> notifiableUsersByPlayer(Collection<Long> playerIds) {
         Map<Long, Set<Long>> result = new HashMap<>();
-        if (playerIds.isEmpty()) return result;
+        if (playerIds.isEmpty()) {
+            return result;
+        }
         for (Player p : players.findByIdIn(playerIds)) {
             Set<Long> users = result.computeIfAbsent(p.getId(), k -> new LinkedHashSet<>());
-            if (p.getUserId() != null) users.add(p.getUserId());
+            if (p.getUserId() != null) {
+                users.add(p.getUserId());
+            }
         }
         for (ParentLink l : parentLinks.findByPlayersAndStatus(playerIds, ParentLinkStatus.APPROVED)) {
             result.computeIfAbsent(l.getPlayerId(), k -> new LinkedHashSet<>()).add(l.getParentUserId());

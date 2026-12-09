@@ -71,6 +71,9 @@ class NotificationIntegrationTest extends IntegrationTest {
         // one recipient with e-mail enabled for each of the two users (parent and adult player): 3 attempts each
         await().atMost(Duration.ofSeconds(5)).until(() -> mail.attempts() == 6);
         assertThat(mail.sent()).isEmpty();
+        // W3: both failures are stored, so the delivery rate of G5 can be measured
+        await().atMost(Duration.ofSeconds(5)).until(() -> data.jdbc().queryForObject(
+                "select count(*) from delivery_failure", Integer.class) == 2);
     }
 
     @Test
@@ -104,6 +107,9 @@ class NotificationIntegrationTest extends IntegrationTest {
                 && notifications(adultPlayerUser, "AVAILABILITY_REMINDER") == 1);
         assertThat(data.jdbc().queryForObject("select count(*) from reminder_log where event_id = ?", Integer.class,
                 soon)).isEqualTo(3);
+        // IT-11: one e-mail per recipient with an account (the parent and the adult player), never twice
+        await().atMost(Duration.ofSeconds(5)).until(() -> mail.sent().size() == 2);
+        assertThat(mail.sentTo("adult-player@test.com")).hasSize(1);
     }
 
     @Test

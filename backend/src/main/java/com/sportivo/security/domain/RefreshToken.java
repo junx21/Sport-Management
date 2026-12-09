@@ -45,7 +45,9 @@ public class RefreshToken extends BaseEntity {
     }
 
     public void revoke(Instant now) {
-        if (revokedAt == null) revokedAt = now;
+        if (revokedAt == null) {
+            revokedAt = now;
+        }
     }
 
     public Long getUserId() { return userId; }

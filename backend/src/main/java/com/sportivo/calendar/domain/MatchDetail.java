@@ -1,5 +1,6 @@
 package com.sportivo.calendar.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -27,11 +28,11 @@ public class MatchDetail {
     @JoinColumn(name = "event_id")
     private Event event;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = FieldLimits.NAME)
     private String opponent;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "home_away", nullable = false, length = 4)
+    @Column(name = "home_away", nullable = false, length = FieldLimits.HOME_AWAY)
     private HomeAway homeAway;
 
     protected MatchDetail() {

@@ -1,5 +1,6 @@
 package com.sportivo.notification.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.BaseEntity;
 import com.sportivo.shared.domain.BusinessRuleException;
 import jakarta.persistence.Column;
@@ -22,7 +23,7 @@ public class Announcement extends BaseEntity {
     @Column(name = "author_id", nullable = false)
     private Long authorId;
 
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false, length = FieldLimits.TITLE)
     private String title;
 
     @Column(nullable = false, length = MAX_BODY)

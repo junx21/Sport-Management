@@ -26,15 +26,24 @@ public class AuthorizationQueries {
     public Set<Role> rolesOf(long userId) {
         Set<Role> roles = EnumSet.noneOf(Role.class);
         var p = new MapSqlParameterSource("u", userId);
-        if (exists("select 1 from club where manager_id = :u", p)) roles.add(Role.MANAGER);
-        if (exists("select 1 from team_staff where user_id = :u", p)) roles.add(Role.COACH);
-        if (exists("select 1 from player where user_id = :u", p)) roles.add(Role.PLAYER);
-        if (exists("select 1 from parent_link where parent_user_id = :u", p)) roles.add(Role.PARENT);
+        if (exists("select 1 from club where manager_id = :u", p)) {
+            roles.add(Role.MANAGER);
+        }
+        if (exists("select 1 from team_staff where user_id = :u", p)) {
+            roles.add(Role.COACH);
+        }
+        if (exists("select 1 from player where user_id = :u", p)) {
+            roles.add(Role.PLAYER);
+        }
+        if (exists("select 1 from parent_link where parent_user_id = :u", p)) {
+            roles.add(Role.PARENT);
+        }
         return roles;
     }
 
     public boolean isStaffOfTeam(long userId, long teamId) {
-        return exists("select 1 from team_staff where user_id = :u and team_id = :t", params(userId).addValue("t", teamId));
+        return exists("select 1 from team_staff where user_id = :u and team_id = :t",
+                params(userId).addValue("t", teamId));
     }
 
     public boolean isManagerOfClub(long userId, long clubId) {
@@ -76,6 +85,11 @@ public class AuthorizationQueries {
         return exists("""
                 select 1 from team_player tp join team_staff s on s.team_id = tp.team_id
                 where tp.player_id = :p and s.user_id = :u""", params(userId).addValue("p", playerId));
+    }
+
+    public boolean isPlayerOfTeam(long playerId, long teamId) {
+        return exists("select 1 from team_player where player_id = :p and team_id = :t",
+                new MapSqlParameterSource("p", playerId).addValue("t", teamId));
     }
 
     public Optional<Long> teamOfEvent(long eventId) {

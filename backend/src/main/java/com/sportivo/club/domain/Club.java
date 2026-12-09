@@ -1,5 +1,6 @@
 package com.sportivo.club.domain;
 
+import com.sportivo.shared.domain.FieldLimits;
 import com.sportivo.shared.domain.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,13 +10,13 @@ import jakarta.persistence.Table;
 @Table(name = "club")
 public class Club extends BaseEntity {
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = FieldLimits.NAME)
     private String name;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false, length = FieldLimits.NAME)
     private String city;
 
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = FieldLimits.ENUM)
     private String sport = "FOOTBALL";
 
     @Column(name = "manager_id", nullable = false)

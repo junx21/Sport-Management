@@ -34,7 +34,7 @@ public class TestData {
 
     public void reset() {
         jdbc.execute("""
-                TRUNCATE reminder_log, notification, announcement, line_up_slot, call_up_player, call_up,
+                TRUNCATE delivery_failure, reminder_log, notification, announcement, line_up_slot, call_up_player, call_up,
                 availability, absence, match_detail, event, invitation, parent_link, team_player, player,
                 team_staff, team, season, club, refresh_token, app_user RESTART IDENTITY CASCADE""");
     }

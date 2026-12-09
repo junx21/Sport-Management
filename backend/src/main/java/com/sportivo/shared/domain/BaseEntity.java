@@ -7,11 +7,15 @@ import jakarta.persistence.MappedSuperclass;
 
 /** Entities with a surrogate BIGINT identity key (Table 4.5). */
 @MappedSuperclass
-public abstract class BaseEntity {
+public class BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    protected BaseEntity() {
+        // for JPA and subclasses
+    }
 
     public Long getId() {
         return id;
@@ -19,8 +23,12 @@ public abstract class BaseEntity {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         BaseEntity other = (BaseEntity) o;
         return id != null && id.equals(other.id);
     }
