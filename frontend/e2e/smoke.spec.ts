@@ -28,8 +28,8 @@ test('UC-08 a parent answers availability with one tap', async ({ page }) => {
   await login(page, PARENT);
   await openNextMatch(page, /^List$/);
   const panel = page.getByTestId(/^answer-/).first();
-  await panel.getByRole('button', { name: 'Available' }).click();
-  await expect(panel.getByRole('button', { name: 'Available' })).toHaveAttribute('aria-pressed', 'true');
+  await panel.getByRole('button', { name: 'Available', exact: true }).click();
+  await expect(panel.getByRole('button', { name: 'Available', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('UC-10 the coach publishes the call-up', async ({ page }) => {
