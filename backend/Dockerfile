@@ -1,17 +1,20 @@
+# --- build -------------------------------------------------------------------
 FROM eclipse-temurin:21-jdk-alpine AS builder
 WORKDIR /app
 COPY .mvn/ .mvn
 COPY mvnw pom.xml ./
-# Make the wrapper executable
-RUN chmod +x ./mvnw
-# Download dependencies
-RUN ./mvnw dependency:go-offline
-# Copy source code and build
+RUN chmod +x ./mvnw && ./mvnw -B -q dependency:go-offline
 COPY src ./src
-RUN ./mvnw clean package -DskipTests
+RUN ./mvnw -B -q package -DskipTests
 
+# --- runtime -----------------------------------------------------------------
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-COPY --from=builder /app/target/*.jar app.jar
+RUN addgroup -S sportivo && adduser -S sportivo -G sportivo
+COPY --from=builder /app/target/sportivo-api-*.jar app.jar
+USER sportivo
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
+  CMD wget -qO- http://localhost:8080/actuator/health || exit 1
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

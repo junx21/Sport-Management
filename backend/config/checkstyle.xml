@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  Project Checkstyle configuration (Section 5.3.1): limits and conventions agreed by the team.
+  Used by the IDE plugin, the command line (Checkstyle 10.20.1) and maven-checkstyle-plugin in CI.
+-->
+<module name="Checker">
+    <property name="charset" value="UTF-8"/>
+    <property name="severity" value="error"/>
+
+    <module name="LineLength">
+        <property name="max" value="120"/>
+        <property name="ignorePattern" value="^(package|import) .*"/>
+    </module>
+
+    <module name="TreeWalker">
+        <module name="MagicNumber">
+            <property name="ignoreNumbers" value="-1, 0, 1, 2"/>
+        </module>
+        <!-- methods only: constructors receive the Spring dependencies (constructor injection) -->
+        <module name="ParameterNumber">
+            <property name="max" value="7"/>
+            <property name="tokens" value="METHOD_DEF"/>
+        </module>
+        <module name="MethodLength">
+            <property name="max" value="40"/>
+        </module>
+        <module name="IllegalCatch"/>
+        <module name="EmptyCatchBlock"/>
+        <module name="NeedBraces"/>
+    </module>
+</module>

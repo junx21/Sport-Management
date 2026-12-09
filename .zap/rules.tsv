@@ -1,0 +1,4 @@
+# ZAP baseline rules: rule-id<TAB>IGNORE|WARN|FAIL<TAB>reason
+10049	IGNORE	API responses are not cacheable content (Storable and Cacheable)
+10027	IGNORE	Swagger UI comments only in development
+10111	IGNORE	Informational: the API has a login endpoint by design

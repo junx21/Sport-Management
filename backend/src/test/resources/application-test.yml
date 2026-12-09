@@ -1,0 +1,20 @@
+spring:
+  flyway:
+    locations: classpath:db/migration
+  mail:
+    host: localhost
+    port: 3025
+
+sportivo:
+  jwt:
+    secret: dGVzdC1zZWNyZXQtZm9yLXNwb3J0aXZvLWludGVncmF0aW9uLXRlc3RzLTEyMzQ1Ng==
+  mail:
+    retry-delay-ms: 10
+  reminders:
+    cron: "-"           # disabled in tests, ReminderService is called directly
+  cors:
+    allowed-origins: https://sportivo.test
+
+logging:
+  level:
+    com.sportivo: INFO

@@ -1,0 +1,183 @@
+erDiagram
+    app_user ||--o{ refresh_token : "user_id"
+    app_user ||--o{ club : "manager_id"
+    club ||--o{ team : "club_id"
+    season ||--o{ team : "season_id"
+    team ||--o{ team_staff : "team_id"
+    app_user ||--o{ team_staff : "user_id"
+    app_user ||--o{ player : "user_id"
+    team ||--o{ team_player : "team_id"
+    player ||--o{ team_player : "player_id"
+    app_user ||--o{ parent_link : "parent_user_id"
+    player ||--o{ parent_link : "player_id"
+    app_user ||--o{ parent_link : "approved_by"
+    team ||--o{ invitation : "team_id"
+    team ||--o{ event : "team_id"
+    event ||--o{ match_detail : "event_id"
+    player ||--o{ absence : "player_id"
+    app_user ||--o{ absence : "created_by"
+    event ||--o{ availability : "event_id"
+    player ||--o{ availability : "player_id"
+    absence ||--o{ availability : "absence_id"
+    app_user ||--o{ availability : "answered_by"
+    event ||--o{ call_up : "event_id"
+    call_up ||--o{ call_up_player : "call_up_id"
+    player ||--o{ call_up_player : "player_id"
+    call_up_player ||--o{ line_up_slot : "call_up_id,player_id"
+    team ||--o{ announcement : "team_id"
+    app_user ||--o{ announcement : "author_id"
+    app_user ||--o{ notification : "user_id"
+    event ||--o{ reminder_log : "event_id"
+    player ||--o{ reminder_log : "player_id"
+    app_user {
+        BIGINT id PK
+        VARCHAR_254 email
+        CHAR_60 password_hash
+        VARCHAR_100 full_name
+        CHAR_2 locale
+        BOOLEAN email_reminders
+        SMALLINT failed_attempts
+        TIMESTAMPTZ locked_until
+        TIMESTAMPTZ created_at
+    }
+    refresh_token {
+        BIGINT id PK
+        BIGINT user_id FK
+        CHAR_64 token_hash
+        TIMESTAMPTZ expires_at
+        TIMESTAMPTZ revoked_at
+    }
+    club {
+        BIGINT id PK
+        VARCHAR_100 name
+        VARCHAR_100 city
+        VARCHAR_20 sport
+        BIGINT manager_id FK
+    }
+    season {
+        BIGINT id PK
+        VARCHAR_20 label
+        DATE start_date
+        DATE end_date
+    }
+    team {
+        BIGINT id PK
+        BIGINT club_id FK
+        BIGINT season_id FK
+        VARCHAR_100 name
+        VARCHAR_30 category
+    }
+    team_staff {
+        BIGINT team_id PK,FK
+        BIGINT user_id PK,FK
+        VARCHAR_20 role
+    }
+    player {
+        BIGINT id PK
+        BIGINT user_id FK
+        VARCHAR_100 first_name
+        VARCHAR_100 last_name
+        DATE birth_date
+    }
+    team_player {
+        BIGINT team_id PK,FK
+        BIGINT player_id PK,FK
+        SMALLINT shirt_number
+        VARCHAR_2 preferred_position
+    }
+    parent_link {
+        BIGINT parent_user_id PK,FK
+        BIGINT player_id PK,FK
+        VARCHAR_20 status
+        TIMESTAMPTZ consent_at
+        BIGINT approved_by FK
+        TIMESTAMPTZ approved_at
+    }
+    invitation {
+        BIGINT id PK
+        BIGINT team_id FK
+        VARCHAR_254 email
+        VARCHAR_20 role
+        CHAR_64 token_hash
+        TIMESTAMPTZ expires_at
+        TIMESTAMPTZ used_at
+    }
+    event {
+        BIGINT id PK
+        BIGINT team_id FK
+        VARCHAR_20 type
+        TIMESTAMPTZ starts_at
+        TIMESTAMPTZ ends_at
+        VARCHAR_150 venue
+        TIMESTAMPTZ availability_deadline
+        VARCHAR_20 status
+    }
+    match_detail {
+        BIGINT event_id PK,FK
+        VARCHAR_100 opponent
+        VARCHAR_4 home_away
+    }
+    absence {
+        BIGINT id PK
+        BIGINT player_id FK
+        DATE start_date
+        DATE end_date
+        VARCHAR_20 category
+        VARCHAR_500 note
+        BIGINT created_by FK
+    }
+    availability {
+        BIGINT event_id PK,FK
+        BIGINT player_id PK,FK
+        VARCHAR_20 status
+        VARCHAR_20 reason_category
+        VARCHAR_500 reason_note
+        BIGINT absence_id FK
+        BIGINT answered_by FK
+        TIMESTAMPTZ answered_at
+    }
+    call_up {
+        BIGINT id PK
+        BIGINT event_id FK
+        VARCHAR_20 status
+        VARCHAR_150 meeting_point
+        TIMESTAMPTZ meeting_time
+        VARCHAR_10 formation
+        TIMESTAMPTZ published_at
+        INTEGER version
+    }
+    call_up_player {
+        BIGINT call_up_id PK,FK
+        BIGINT player_id PK,FK
+        BOOLEAN override_confirmed
+    }
+    line_up_slot {
+        BIGINT call_up_id PK
+        BIGINT player_id PK
+        VARCHAR_10 role
+        VARCHAR_2 position
+    }
+    announcement {
+        BIGINT id PK
+        BIGINT team_id FK
+        BIGINT author_id FK
+        VARCHAR_150 title
+        VARCHAR_2000 body
+        BOOLEAN pinned
+        TIMESTAMPTZ created_at
+    }
+    notification {
+        BIGINT id PK
+        BIGINT user_id FK
+        VARCHAR_30 type
+        VARCHAR_150 title
+        VARCHAR_2000 body
+        VARCHAR_255 link
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ read_at
+    }
+    reminder_log {
+        BIGINT event_id PK,FK
+        BIGINT player_id PK,FK
+        TIMESTAMPTZ sent_at
+    }

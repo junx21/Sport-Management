@@ -1,0 +1,29 @@
+# NFR-R2: daily database backup, restorable in under 30 minutes (see docs/runbooks/backup-restore.md).
+name: Database backup
+
+on:
+  schedule:
+    - cron: '23 2 * * *'   # every day at 02:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    if: ${{ vars.BACKUP_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: pg_dump of the production database
+        run: |
+          sudo apt-get install -y -q postgresql-client-16 || sudo apt-get install -y -q postgresql-client
+          ./scripts/backup.sh backup.dump
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sportivo-db-${{ github.run_id }}
+          path: backup.dump.gpg
+          retention-days: 14
