@@ -31,7 +31,7 @@ jobs:
       # unit tests, ArchUnit rules (NFR-M2), integration tests on PostgreSQL 16 (NFR-S1),
       # all Flyway migrations on an empty database (NFR-M4), JaCoCo >= 70 % (NFR-M1)
       - run: ./mvnw -B verify
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: backend-reports
@@ -61,7 +61,7 @@ jobs:
       # Vitest with coverage >= 60 % (NFR-M1)
       - run: npm run coverage
       - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: frontend-dist
           path: frontend/dist
@@ -118,7 +118,7 @@ jobs:
         working-directory: ${{ runner.temp }}/e2e
       - run: npm run e2e
         working-directory: ${{ runner.temp }}/e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
