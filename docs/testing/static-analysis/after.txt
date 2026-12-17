@@ -1,0 +1,12 @@
+backend $ git log --oneline -1
+  ba04b01 Align code and docs with Sections 4-6: ADR-10 to ADR-20, async error logging, AnswerCommand
+
+backend $ pmd check -d src/main/java -R config/pmd-ruleset.xml -f text --no-progress; echo "[exit code $?]"
+[WARN] This analysis could be faster, please consider using Incremental Analysis: https://docs.pmd-code.org/pmd-doc-7.8.0/pmd_userdocs_incremental_analysis.html
+[exit code 0]
+
+backend $ java -jar checkstyle-10.20.1-all.jar -c config/checkstyle.xml src/main/java; echo "[exit code $?]"
+Starting audit...
+Audit done.
+[exit code 0]
+

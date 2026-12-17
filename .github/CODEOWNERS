@@ -1,6 +1,46 @@
-# Every pull request needs the review of another member of the team (NFR-M3).
-# Replace the handles with the GitHub users of the team.
-*                 @junx21
-/backend/         @junx21
-/frontend/        @junx21
-/docs/            @junx21
+# Ownership matrix of Section 6.4 (Table 6.4): every module has an owner and a backup reviewer.
+# GitHub asks for the review of the listed users on every pull request that touches these paths.
+# The last matching line wins, so the general rule goes first.
+#
+# TODO (team): replace each placeholder in brackets with the GitHub user of that member
+# (e.g. @luiscrespo) and remove the "#" at the start of the line. Until then @junx21 reviews.
+#   Jun Xu Cheng      = @junx21
+#   Luis Crespo       = [luis]
+#   Jaime Cañas       = [jaime]
+#   Roberto Cárdenas  = [roberto]
+#   Carlos Lejo       = [carlos]
+
+*                                        @junx21
+
+# security (UC-01) + AuthorizationService      owner Jun,     backup Roberto
+/backend/src/main/java/com/sportivo/security/      @junx21
+# /backend/src/main/java/com/sportivo/security/    @junx21 [roberto]
+
+# club (UC-02 to UC-04)                        owner Jun,     backup Jaime
+/backend/src/main/java/com/sportivo/club/          @junx21
+# /backend/src/main/java/com/sportivo/club/        @junx21 [jaime]
+
+# calendar (UC-05 to UC-07)                    owner Jaime,   backup Luis
+# /backend/src/main/java/com/sportivo/calendar/    [jaime] [luis]
+
+# availability (UC-08, UC-09)                  owner Jaime,   backup Carlos
+# /backend/src/main/java/com/sportivo/availability/ [jaime] [carlos]
+
+# callup (UC-10 to UC-12)                      owner Roberto, backup Jun
+# /backend/src/main/java/com/sportivo/callup/      [roberto] @junx21
+
+# notification (UC-13, UC-14)                  owner Carlos,  backup Roberto
+# /backend/src/main/java/com/sportivo/notification/ [carlos] [roberto]
+
+# infrastructure, CI, database schema, shared  owner Luis,    backup Carlos
+# /backend/src/main/java/com/sportivo/shared/                      [luis] [carlos]
+# /backend/src/main/resources/db/  [luis] [carlos]
+# /backend/pom.xml                 [luis] [carlos]
+# /docker-compose.yml              [luis] [carlos]
+# /render.yaml                     [luis] [carlos]
+# /.github/workflows/              [luis] [carlos]
+
+# front-end shell, i18n, static analysis       owner Carlos,  backup Luis
+# /frontend/src/components/        [carlos] [luis]
+# /frontend/src/i18n/              [carlos] [luis]
+# /backend/config/                 [carlos] [luis]

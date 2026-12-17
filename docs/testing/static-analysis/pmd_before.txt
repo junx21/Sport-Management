@@ -1,0 +1,29 @@
+backend $ git log --oneline -1
+  e3513cb CI: Docker API version for Testcontainers, Lighthouse URL, CORP header, Dependency-Check only with NVD key
+
+backend $ pmd check -d src/main/java -R config/pmd-ruleset.xml -f text --no-progress 2>/dev/null | wc -l
+47
+
+backend $ pmd check -d src/main/java -R config/pmd-ruleset.xml -f text --no-progress 2>/dev/null | awk '{print $2}' | sort | uniq -c | sort -rn | head -8
+      7 MissingStaticMethodInNonInstantiatableClass:
+      7 AvoidLiteralsInIfCondition:
+      6 CyclomaticComplexity:
+      4 MissingSerialVersionUID:
+      4 AvoidFieldNameMatchingMethodName:
+      3 GuardLogStatement:
+      2 UseLocaleWithCaseConversions:
+      2 PreserveStackTrace:
+
+backend $ pmd check -d src/main/java -R config/pmd-ruleset.xml -f text --no-progress 2>/dev/null | grep -E 'Complexity|GenericException|PreserveStackTrace' | sed 's#src/main/java/com/sportivo/##'
+availability/application/AvailabilityService.java:91:	CyclomaticComplexity:	The method 'forEvent(Long)' has a cyclomatic complexity of 11.
+availability/domain/Absence.java:43:	CyclomaticComplexity:	The constructor 'Absence(Long, LocalDate, LocalDate, AbsenceCategory, String, Long)' has a cyclomatic complexity of 10.
+calendar/application/CsvFixtureParser.java:45:	CyclomaticComplexity:	The method 'parse(String)' has a cyclomatic complexity of 11.
+calendar/application/CsvFixtureParser.java:70:	CyclomaticComplexity:	The method 'parseRow(int, List<String>, Map<String, Integer>)' has a cyclomatic complexity of 10.
+calendar/application/CsvFixtureParser.java:70:	NPathComplexity:	The method 'parseRow(int, List<String>, Map<String, Integer>)' has an NPath complexity of 288, current threshold is 200
+calendar/application/CsvFixtureParser.java:113:	CyclomaticComplexity:	The method 'parseHomeAway(String)' has a cyclomatic complexity of 11.
+calendar/application/FixtureImportService.java:101:	CognitiveComplexity:	The method 'validate(Long, byte[])' has a cognitive complexity of 16, current threshold is 15
+calendar/application/FixtureImportService.java:101:	CyclomaticComplexity:	The method 'validate(Long, byte[])' has a cyclomatic complexity of 14.
+calendar/application/FixtureImportService.java:112:	PreserveStackTrace:	Thrown exception does not preserve the stack trace of exception 'e' on all code paths
+club/application/ClubService.java:84:	PreserveStackTrace:	Thrown exception does not preserve the stack trace of exception 'e' on all code paths
+notification/application/NotificationService.java:80:	AvoidCatchingGenericException:	Avoid catching generic exceptions such as NullPointerException, RuntimeException, Exception in try-catch block
+

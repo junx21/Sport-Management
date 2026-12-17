@@ -1,0 +1,22 @@
+name: Decision
+description: A decision taken in a meeting (becomes an ADR if it is architectural). Section 6.3.2, rule 4
+labels: ["documentation"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options considered (at least two)
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome and impact
+    validations:
+      required: true
