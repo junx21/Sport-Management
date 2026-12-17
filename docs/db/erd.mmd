@@ -29,6 +29,7 @@ erDiagram
     app_user ||--o{ notification : "user_id"
     event ||--o{ reminder_log : "event_id"
     player ||--o{ reminder_log : "player_id"
+    app_user ||--o{ delivery_failure : "user_id"
     app_user {
         BIGINT id PK
         VARCHAR_254 email
@@ -180,4 +181,12 @@ erDiagram
         BIGINT event_id PK,FK
         BIGINT player_id PK,FK
         TIMESTAMPTZ sent_at
+    }
+    delivery_failure {
+        BIGINT id PK
+        VARCHAR_20 channel
+        BIGINT user_id FK
+        VARCHAR_30 template
+        VARCHAR_500 error
+        TIMESTAMPTZ failed_at
     }
