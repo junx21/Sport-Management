@@ -1,5 +1,9 @@
 # Production (Render). Every secret comes from environment variables.
 spring:
+  datasource:
+    # Render gives host, port and database name of sportivo-db separately (render.yaml);
+    # SPRING_DATASOURCE_URL still wins if it is set by hand.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME:sportivo}}
   mail:
     properties:
       mail.smtp.auth: true

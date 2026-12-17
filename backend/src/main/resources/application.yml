@@ -1,3 +1,6 @@
+server:
+  port: ${PORT:8080}   # Render assigns the port in PORT
+
 spring:
   application:
     name: sportivo-api
