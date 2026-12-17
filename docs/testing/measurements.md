@@ -16,7 +16,9 @@ Only numbers that were really measured are written here, with where and when. CI
 | NFR-M2/M3 | PMD / Checkstyle | 47 → 0 and 146 → 0 | see `static-analysis/` |
 | ST-01, ST-09; ST-03 and ST-07 end to end in the browser | — | **pending** | team (Playwright `system.spec.ts`), see `docs/testing/test-cases.md` |
 | G5 delivery rate (≥ 99 % e-mail) | — | **pending**: measured in production with the "Delivery rate" page (managers) | `delivery_stats`, two weeks after deploying |
-| ST-04 | k6, 100 VUs, 5 min | **pending** (needs staging) | `perf/load-test.js` |
+| ST-04 (local) | k6, 30 s ramp-up, 5 min at 100 VUs, 15 s ramp-down | p95 3.71 ms, 0 % failed requests | local run on one laptop, no network latency, 17/12/2026 — `perf/results/ST-04-local-2026-12-17.md` |
+| ST-04 (staging) | the same against Render | **pending** (needs staging) | workflow "Load test" |
+| NFR-R2 | Backup and restore drill | see the drill log | `docs/runbooks/backup-restore.md`, 17/12/2026 |
 | ST-08 | Usability with 3 coaches | **pending** (needs people) | — |
 
 Note on ST-05: the report's target "LCP < 1.5 s" is not met under Lighthouse's simulated slow 4G (1.9 s);
