@@ -19,7 +19,10 @@
     "teams": "Teams",
     "absences": "Absences",
     "notifications": "Alerts",
-    "account": "Account"
+    "account": "Account",
+    "matches": "Matches",
+    "children": "Children",
+    "club": "Club"
   },
   "auth": {
     "tagline": "Your club's calendar, availability and call-ups, without WhatsApp groups.",
@@ -161,6 +164,56 @@
       "HOLIDAY": "Holiday",
       "SCHOOL_TRIP": "School trip",
       "OTHER": "Other"
+    },
+    "subtitle": "Every event inside the dates is marked as not available.",
+    "modify": "Modify absence",
+    "modifyButton": "Modify",
+    "modifyOf": "Modify the absence of {{name}}",
+    "removeOf": "Remove the absence of {{name}}",
+    "saveChanges": "Save changes",
+    "confirmRemove": "Remove the absence of {{name}}? The events go back to \"no response\".",
+    "teamOf": "Absences of {{team}}",
+    "manage": "Manage",
+    "states": {
+      "current": "Now",
+      "upcoming": "Upcoming",
+      "past": "Past"
+    }
+  },
+  "matches": {
+    "title": "Matches",
+    "season": "Season {{season}}",
+    "summary": "Season summary",
+    "played": "Played",
+    "won": "Won",
+    "drawn": "Drawn",
+    "lost": "Lost",
+    "goals": "Goals",
+    "goalsHint": "for : against",
+    "form": "Last matches",
+    "noForm": "No results yet",
+    "next": "Next match",
+    "open": "See the match",
+    "upcoming": "Coming up",
+    "noUpcoming": "No matches scheduled.",
+    "results": "Results",
+    "noResults": "No match has been played yet.",
+    "noResult": "No result",
+    "addResult": "Add result",
+    "result": "Result",
+    "saveResult": "Save result",
+    "goalsOf": "Goals of {{team}}",
+    "missing_one": "{{count}} played match has no result yet.",
+    "missing_other": "{{count}} played matches have no result yet.",
+    "outcomes": {
+      "W": "Win",
+      "D": "Draw",
+      "L": "Loss"
+    },
+    "outcomeShort": {
+      "W": "W",
+      "D": "D",
+      "L": "L"
     }
   },
   "callup": {
@@ -231,7 +284,8 @@
     "staffRoles": {
       "COACH": "Coach",
       "ASSISTANT": "Assistant"
-    }
+    },
+    "manageClub": "Manage club"
   },
   "club": {
     "create": "Create a club",
@@ -251,7 +305,15 @@
     "team": "Team",
     "coachHint": "If the person has no account, an invitation is sent.",
     "assign": "Assign",
-    "coachDone": "Done."
+    "coachDone": "Done.",
+    "title": "Club",
+    "onlyManager": "Only the manager of a club can open this screen.",
+    "teams_one": "{{count}} team",
+    "teams_other": "{{count}} teams",
+    "noTeams": "The club has no teams yet.",
+    "createTeam": "Create team",
+    "createSeason": "Create season",
+    "createHelp": "If you run a club, create it here. You become its manager and can add teams and coaches."
   },
   "parentLinks": {
     "title": "Families pending approval",
@@ -264,6 +326,22 @@
       "APPROVED": "approved",
       "REJECTED": "rejected"
     }
+  },
+  "children": {
+    "title": "My children",
+    "subtitle": "The players you answer for. The coach approves every new link.",
+    "list": "Children",
+    "none": "You have no children linked yet.",
+    "edit": "Edit details",
+    "pendingHelp": "Waiting for the coach to approve it. Until then you cannot answer for this player.",
+    "add": "Add a child",
+    "kind": "Kind of profile",
+    "newProfile": "New profile",
+    "inSquad": "Already in the squad",
+    "addHelp": "The coach of the team will receive the request and has to approve it.",
+    "addButton": "Send request",
+    "added": "Request sent. You will see the child as pending until the coach approves it.",
+    "needInvitation": "To add a child you need an invitation to the team. Ask the coach for it."
   },
   "announcements": {
     "title": "Announcements",
@@ -303,7 +381,11 @@
     "dangerZone": "Delete my account",
     "eraseHelp": "Your personal data is anonymised (right to erasure). Club statistics are kept without your name.",
     "erase": "Delete my account",
-    "confirmErase": "This cannot be undone. Delete your account?"
+    "confirmErase": "This cannot be undone. Delete your account?",
+    "sections": "Account sections",
+    "nameHint": "This is the name the rest of the team sees.",
+    "saveName": "Save name",
+    "nameSaved": "Name saved."
   },
   "errors": {
     "GENERIC": "Something went wrong. Please try again.",
@@ -344,7 +426,13 @@
     "INVALID_CSV": "The file does not have the expected format.",
     "INVALID_ROWS": "Some rows have errors. Fix them or import only the valid ones.",
     "CLUB_EXISTS": "There is already a club with this name in this city.",
-    "LAST_COACH": "A team must keep at least one coach."
+    "LAST_COACH": "A team must keep at least one coach.",
+    "INVALID_RESULT": "Goals must be between 0 and 99.",
+    "MATCH_NOT_PLAYED": "The match has not started yet.",
+    "NOT_A_MATCH": "Only matches have a result.",
+    "INVALID_RANGE": "The end date must be on or after the start date.",
+    "INVALID_BIRTH_DATE": "The date of birth cannot be in the future.",
+    "LINK_EXISTS": "You are already linked to this player."
   },
   "delivery": {
     "title": "Delivery rate",

@@ -11,6 +11,8 @@ import { AvailabilityButtons } from '../availability/AvailabilityButtons';
 import { AvailabilityBoard } from '../availability/AvailabilityBoard';
 import { useEventAvailability, useMyAnswers } from '../availability/api';
 import { MyCallUpCard } from '../callup/MyCallUpCard';
+import { ResultForm } from '../matches/ResultForm';
+import { hasResult, outcomeOf } from '../matches/stats';
 import { useEvent } from './api';
 
 /** Event detail: answer availability (UC-08), live count for the coach and my call-up (UC-12). */
@@ -38,6 +40,8 @@ export function EventDetailPage() {
   const e = event.data;
   const cancelled = e.status === 'CANCELLED';
   const open = !cancelled && new Date(e.availabilityDeadline) > new Date();
+  const played = e.type === 'MATCH' && !cancelled && new Date(e.startsAt) <= new Date();
+  const outcome = outcomeOf(e);
 
   return (
     <>
@@ -45,6 +49,12 @@ export function EventDetailPage() {
         <div className="hero-text">
           <span className="hero-kicker">{t(`calendar.types.${e.type}`)} · {e.teamName}</span>
           <h1>{e.type === 'MATCH' ? `${e.teamName} – ${e.opponent}` : `${t('calendar.training')} · ${e.teamName}`}</h1>
+          {hasResult(e) && outcome && (
+            <p className="hero-score">
+              <strong>{e.goalsFor} – {e.goalsAgainst}</strong>
+              <span>{t(`matches.outcomes.${outcome}`)}</span>
+            </p>
+          )}
           <div className="hero-meta">
             <span><Icon name="clock" size={16} /> {formatDateTime(e.startsAt)}</span>
             <span><Icon name="pin" size={16} /> {e.venue}</span>
@@ -70,25 +80,34 @@ export function EventDetailPage() {
       </section>
       {cancelled && <p className="alert alert-error">{t('event.isCancelled')}</p>}
       <ErrorAlert error={cancel.error} />
-      <div className="grid-2">
-        <Card title={t('event.details')}>
-          <dl className="details">
-            <dt>{t('event.startsAt')}</dt><dd>{formatDateTime(e.startsAt)}</dd>
-            <dt>{t('event.venue')}</dt><dd>{e.venue}</dd>
-            {e.type === 'MATCH' && <><dt>{t('event.homeAway')}</dt><dd>{t(`event.${e.homeAway}`)}</dd></>}
-            <dt>{t('event.deadline')}</dt><dd>{formatDateTime(e.availabilityDeadline)}</dd>
-          </dl>
-        </Card>
-        {myAnswers.length > 0 && (
-          <Card title={t('availability.myAnswer')}>
-            {myAnswers.map((a) => <AvailabilityButtons key={a.playerId} eventId={eventId} answer={a} open={open} />)}
+      <div className="layout-split">
+        <div className="stack">
+          {myAnswers.length > 0 && (
+            <Card title={t('availability.myAnswer')}>
+              {myAnswers.map((a) => <AvailabilityButtons key={a.playerId} eventId={eventId} answer={a} open={open} />)}
+            </Card>
+          )}
+          {e.type === 'MATCH' && !isStaff && <MyCallUpCard eventId={eventId} />}
+          <Card title={t('availability.title')}>
+            {availability.data ? <AvailabilityBoard data={availability.data} /> : <Loading />}
+            <ErrorAlert error={availability.error} />
           </Card>
-        )}
-        {e.type === 'MATCH' && !isStaff && <MyCallUpCard eventId={eventId} />}
-        <Card title={t('availability.title')}>
-          {availability.data ? <AvailabilityBoard data={availability.data} /> : <Loading />}
-          <ErrorAlert error={availability.error} />
-        </Card>
+        </div>
+        <div className="stack">
+          <Card title={t('event.details')}>
+            <dl className="details">
+              <dt>{t('event.startsAt')}</dt><dd>{formatDateTime(e.startsAt)}</dd>
+              <dt>{t('event.venue')}</dt><dd>{e.venue}</dd>
+              {e.type === 'MATCH' && <><dt>{t('event.homeAway')}</dt><dd>{t(`event.${e.homeAway}`)}</dd></>}
+              <dt>{t('event.deadline')}</dt><dd>{formatDateTime(e.availabilityDeadline)}</dd>
+            </dl>
+          </Card>
+          {played && isStaff && (
+            <Card title={t('matches.result')}>
+              <ResultForm key={`${e.goalsFor}-${e.goalsAgainst}`} event={e} />
+            </Card>
+          )}
+        </div>
       </div>
     </>
   );

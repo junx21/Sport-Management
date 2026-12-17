@@ -96,7 +96,8 @@ export function CalendarPage() {
                   <div key={key} role="gridcell" className={`day${other ? ' day-other' : ''}${key === dayKey(new Date()) ? ' day-today' : ''}`}>
                     <span className="day-number">{day.getDate()}</span>
                     {dayEvents.map((e) => (
-                      <Link key={e.id} to={`/events/${e.id}`} className={`chip chip-${e.type.toLowerCase()}${e.status === 'CANCELLED' ? ' chip-cancelled' : ''}`}>
+                      <Link key={e.id} to={`/events/${e.id}`} title={e.teamName}
+                        className={`chip chip-${e.type.toLowerCase()}${e.status === 'CANCELLED' ? ' chip-cancelled' : ''}`}>
                         {formatTime(e.startsAt)} {e.type === 'MATCH' ? e.opponent : t('calendar.training')}
                       </Link>
                     ))}
@@ -140,6 +141,9 @@ export function EventList({ events }: { events: EventView[] }) {
                 <span><Icon name="pin" size={15} /> {e.venue}</span>
               </span>
             </span>
+            {e.goalsFor !== undefined && e.status !== 'CANCELLED' && (
+              <strong className="event-score">{e.goalsFor} – {e.goalsAgainst}</strong>
+            )}
             {e.status === 'CANCELLED'
               ? <span className="badge badge-cancelled">{t('calendar.cancelled')}</span>
               : <Icon name="chevronRight" className="event-chevron" />}
