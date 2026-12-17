@@ -1,0 +1,40 @@
+backend $ git log --oneline -1
+  953e596 test: axe WCAG 2.1 AA checks of login, calendar, match, alerts and call-up (NFR-U2)
+
+backend $ ./mvnw pmd:check checkstyle:check
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< com.sportivo:sportivo-api >----------------------
+[INFO] Building Sportivo API 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> pmd:3.26.0:check (default-cli) > :pmd @ sportivo-api >>>
+[INFO] 
+[INFO] --- pmd:3.26.0:pmd (pmd) @ sportivo-api ---
+[INFO] PMD version: 7.8.0
+[WARNING] Unable to find a URL to the parent project. The parent menu will NOT be added.
+[INFO] Rendering content with org.apache.maven.skins:maven-fluido-skin:jar:2.0.0-M9 skin
+[INFO] 
+[INFO] <<< pmd:3.26.0:check (default-cli) < :pmd @ sportivo-api <<<
+[INFO] 
+[INFO] 
+[INFO] --- pmd:3.26.0:check (default-cli) @ sportivo-api ---
+[INFO] 
+[INFO] --- checkstyle:3.6.0:check (default-cli) @ sportivo-api ---
+[INFO] Comenzando auditoría...
+Auditoría concluida.
+[INFO] You have 0 Checkstyle violations.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.815 s
+[INFO] Finished at: 2026-12-17T11:48:41+01:00
+[INFO] ------------------------------------------------------------------------
+[exit code 0]
+
+backend $ grep -c '<violation' target/pmd.xml
+0
+
+backend $ grep -c '<error' target/checkstyle-result.xml
+0
