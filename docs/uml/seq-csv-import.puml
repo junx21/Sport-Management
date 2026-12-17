@@ -1,0 +1,75 @@
+@startuml seq-csv-import
+' UC-06: import fixtures from a CSV file. First a read-only preview, then an atomic import.
+' Sources: FixtureImportController, FixtureImportService, CsvFixtureParser, ImportFixturesPage.tsx.
+actor Coach
+participant "React SPA\n(ImportFixturesPage)" as SPA
+participant FixtureImportController as C
+participant FixtureImportService as S
+participant CsvFixtureParser as P
+participant EventService
+database PostgreSQL
+participant "Spring Event Bus" as Bus
+participant AvailabilityEventListener as AL
+
+== 1. Preview (nothing is saved) ==
+Coach -> SPA : choose the CSV file
+SPA -> C : POST /api/teams/{teamId}/fixtures/preview (multipart "file")
+C -> S : preview(teamId, file.getBytes())
+note right of S : @Transactional(readOnly = true)
+S -> S : authz.requireStaffOfTeam(teamId)
+S -> S : validate(teamId, file)
+S -> PostgreSQL : squad.team(teamId) (season dates)
+alt empty or > 1 MB (MAX_FILE_BYTES)
+  S --> SPA : 422 EMPTY_FILE / FILE_TOO_LARGE
+end
+S -> P : parse(content, new SeasonWindow(seasonStart, seasonEnd))
+P -> P : remove BOM, separatorOf(header): ";" or ","
+P -> P : headerIndex(): date, time, opponent, venue, home_away
+alt a required column is missing
+  P --> S : InvalidCsvException
+  S --> SPA : 422 INVALID_CSV
+end
+loop every non-blank line
+  P -> P : parseRow(): parseDate (yyyy-MM-dd, d/M/yyyy, d-M-yyyy,\ninside the season), parseTime (H:mm), requireText,\nparseHomeAway (HOME/H/LOCAL/CASA/L, AWAY/A/VISITANTE/FUERA/V)
+end
+P --> S : List<ParsedRow> (each with its errors)
+loop every ParsedRow with a valid format
+  S -> EventService : newEvent(teamId, new EventCommand(MATCH, ...), start, start + 2 h, null)
+  S -> EventService : checkRules(team, event, null) (same rules as UC-05)
+  S -> S : duplicate in the file? (date + opponent, seenInFile)
+  S -> PostgreSQL : events.fixtureExists(teamId, dayStart, dayEnd, opponent)
+end
+S --> C : ImportPreview(validRows, invalidRows, rows)
+C --> SPA : 200 ImportPreview
+SPA -> Coach : table with the errors of each line;\n"Import all" disabled if invalidRows > 0
+
+== 2. Confirmation (atomic import) ==
+alt no invalid rows
+  Coach -> SPA : Import all
+  SPA -> C : POST /api/teams/{teamId}/fixtures/import?onlyValid=false
+else some invalid rows
+  Coach -> SPA : Import only the N valid rows
+  SPA -> C : POST /api/teams/{teamId}/fixtures/import?onlyValid=true
+end
+C -> S : importFixtures(teamId, file.getBytes(), onlyValid)
+note right of S : @Transactional: one transaction for all the rows
+S -> S : authz.requireStaffOfTeam(teamId)
+S -> S : squad.requireTeamHasCoach(teamId)
+S -> S : validate(teamId, file) again (the file is sent again)
+alt invalid > 0 and !onlyValid
+  S --> SPA : 422 INVALID_ROWS, nothing is imported
+else no invalid rows, or onlyValid = true
+  loop every valid candidate
+    S -> PostgreSQL : events.save(event)
+  end
+  loop every created event
+    S -> Bus : publishEvent(new EventCreated(id, teamId, false, now))
+    Bus -> AL : on(EventCreated) (same transaction)
+    AL -> PostgreSQL : absences.applyAbsencesToEvent(eventId)
+  end
+  note over Bus : notifySquad = false: EventChangedListener\nsends no notification for imported matches
+  S --> C : ImportResult(imported, skipped)
+  C --> SPA : 200 ImportResult
+end
+note over S, PostgreSQL : Any exception rolls back every row: all or nothing.
+@enduml
