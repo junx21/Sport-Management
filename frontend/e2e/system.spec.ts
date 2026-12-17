@@ -82,7 +82,8 @@ test('ST-07 the coach sees the count change in less than 2 s (G3)', async ({ bro
   const coach = await newPhone(browser);
   const parent = await newPhone(browser);
   try {
-    // the coach has the call-up builder of the next match open (it refreshes every 1.5 s)
+    // the coach has the call-up builder of the next match open (live updates by Server-Sent Events,
+    // polling every 1.5 s while the stream is not connected; ADR-07)
     await login(coach, COACH);
     await openNextMatch(coach, /^Lista$/);
     await coach.getByRole('link', { name: 'Convocatoria' }).click();
