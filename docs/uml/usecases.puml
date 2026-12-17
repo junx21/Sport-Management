@@ -1,0 +1,86 @@
+@startuml usecases
+' Use cases UC-01..UC-14. Names: the UC-xx comments of the controllers, services and pages.
+' Actors: the checks of AuthorizationService (staff = Coach, manager of the club = Manager,
+' player or approved parent = Player / Parent) and the @Scheduled ReminderJob (Sistema).
+left to right direction
+skinparam packageStyle rectangle
+
+actor Manager
+actor Coach
+actor Player
+actor Parent
+actor Sistema
+
+rectangle Sportivo {
+  ' staff only
+  usecase "UC-02 Create club and team" as UC02
+  usecase "UC-03 Invite members to a team" as UC03
+  usecase "UC-05 Create or edit an event" as UC05
+  usecase "UC-06 Import fixtures from CSV" as UC06
+  usecase "UC-10 Build and publish call-up" as UC10
+  usecase "UC-11 Build and publish line-up" as UC11
+  ' staff and family
+  usecase "UC-01 Register and log in" as UC01
+  usecase "UC-07 View calendar" as UC07
+  usecase "UC-13 Post an announcement" as UC13
+  usecase "UC-08 Answer availability for an event" as UC08
+  usecase "UC-09 Register a date-range absence" as UC09
+  usecase "UC-04 Link parent to child" as UC04
+  ' family only and system
+  usecase "UC-12 Consult my call-up" as UC12
+  usecase "UC-14 Send availability reminders" as UC14
+}
+
+Manager -- UC01
+Manager -- UC02
+Manager -- UC03
+Manager -- UC07
+
+Coach -- UC01
+Coach -- UC03
+Coach -- UC04
+Coach -- UC05
+Coach -- UC06
+Coach -- UC07
+Coach -- UC08
+Coach -- UC09
+Coach -- UC10
+Coach -- UC11
+Coach -- UC13
+
+UC01 -- Player
+UC07 -- Player
+UC08 -- Player
+UC09 -- Player
+UC12 -- Player
+UC13 -- Player
+
+UC01 -- Parent
+UC04 -- Parent
+UC07 -- Parent
+UC08 -- Parent
+UC09 -- Parent
+UC12 -- Parent
+UC13 -- Parent
+
+UC14 -- Sistema
+
+UC06 .[norank].> UC05 : <<include>>\nsame rules (checkRules)
+
+note right of UC03
+  Coach: invites players and parents.
+  Manager (or staff): also invites coaches.
+end note
+note right of UC04
+  Parent requests the link;
+  the coach approves or rejects it.
+end note
+note right of UC13
+  Coach posts; every member of the team reads.
+end note
+note right of UC14
+  ReminderJob (@Scheduled) -> ReminderService.sendDueReminders():
+  deadline in the next 24 h, player without an answer and
+  without a previous reminder -> ReminderDue (player and parents).
+end note
+@enduml
