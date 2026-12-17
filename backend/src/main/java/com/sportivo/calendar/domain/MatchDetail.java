@@ -1,5 +1,6 @@
 package com.sportivo.calendar.domain;
 
+import com.sportivo.shared.domain.BusinessRuleException;
 import com.sportivo.shared.domain.FieldLimits;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,6 +20,8 @@ import jakarta.persistence.Table;
 @Table(name = "match_detail")
 public class MatchDetail {
 
+    public static final int MAX_GOALS = 99;
+
     @Id
     @Column(name = "event_id")
     private Long eventId;
@@ -35,6 +38,12 @@ public class MatchDetail {
     @Column(name = "home_away", nullable = false, length = FieldLimits.HOME_AWAY)
     private HomeAway homeAway;
 
+    @Column(name = "goals_for")
+    private Short goalsFor;
+
+    @Column(name = "goals_against")
+    private Short goalsAgainst;
+
     protected MatchDetail() {
     }
 
@@ -49,6 +58,16 @@ public class MatchDetail {
         this.homeAway = homeAway;
     }
 
+    void recordResult(int goalsFor, int goalsAgainst) {
+        if (goalsFor < 0 || goalsFor > MAX_GOALS || goalsAgainst < 0 || goalsAgainst > MAX_GOALS) {
+            throw new BusinessRuleException("INVALID_RESULT", "Goals must be between 0 and " + MAX_GOALS + ".");
+        }
+        this.goalsFor = (short) goalsFor;
+        this.goalsAgainst = (short) goalsAgainst;
+    }
+
+    public Integer getGoalsFor() { return goalsFor == null ? null : goalsFor.intValue(); }
+    public Integer getGoalsAgainst() { return goalsAgainst == null ? null : goalsAgainst.intValue(); }
     public String getOpponent() { return opponent; }
     public HomeAway getHomeAway() { return homeAway; }
 }

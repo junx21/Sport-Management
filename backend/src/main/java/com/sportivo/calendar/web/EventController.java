@@ -3,6 +3,7 @@ package com.sportivo.calendar.web;
 import com.sportivo.calendar.application.EventService;
 import com.sportivo.calendar.application.EventView;
 import com.sportivo.calendar.web.dto.EventRequest;
+import com.sportivo.calendar.web.dto.ResultRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -49,6 +50,11 @@ public class EventController {
     @PutMapping("/api/events/{eventId}")
     public EventView update(@PathVariable Long eventId, @Valid @RequestBody EventRequest req) {
         return events.update(eventId, req.toCommand());
+    }
+
+    @PutMapping("/api/events/{eventId}/result")
+    public EventView recordResult(@PathVariable Long eventId, @Valid @RequestBody ResultRequest req) {
+        return events.recordResult(eventId, req.goalsFor(), req.goalsAgainst());
     }
 
     @PostMapping("/api/events/{eventId}/cancel")

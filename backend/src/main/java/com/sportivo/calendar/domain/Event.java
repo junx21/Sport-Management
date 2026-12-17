@@ -91,6 +91,18 @@ public class Event extends BaseEntity {
         }
     }
 
+    /** The result can only be recorded for a match that has already started. */
+    public void recordResult(int goalsFor, int goalsAgainst, Instant now) {
+        requireNotCancelled();
+        if (matchDetail == null) {
+            throw new BusinessRuleException("NOT_A_MATCH", "Only matches have a result.");
+        }
+        if (now.isBefore(startsAt)) {
+            throw new BusinessRuleException("MATCH_NOT_PLAYED", "The match has not started yet.");
+        }
+        matchDetail.recordResult(goalsFor, goalsAgainst);
+    }
+
     public void cancel() {
         requireNotCancelled();
         this.status = EventStatus.CANCELLED;
@@ -144,4 +156,6 @@ public class Event extends BaseEntity {
     public EventStatus getStatus() { return status; }
     public String getOpponent() { return matchDetail == null ? null : matchDetail.getOpponent(); }
     public HomeAway getHomeAway() { return matchDetail == null ? null : matchDetail.getHomeAway(); }
+    public Integer getGoalsFor() { return matchDetail == null ? null : matchDetail.getGoalsFor(); }
+    public Integer getGoalsAgainst() { return matchDetail == null ? null : matchDetail.getGoalsAgainst(); }
 }
