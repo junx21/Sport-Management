@@ -28,7 +28,7 @@ export function AvailabilityBoard({ data }: { data: Schemas['EventAvailability']
             <li key={p.playerId}>
               <span className="player-cell">
                 <span className="shirt" aria-hidden="true">{p.shirtNumber ?? '–'}</span>
-                <span>{p.shirtNumber ? `${p.shirtNumber}. ` : ''}{p.playerName}</span>
+                <span>{p.playerName}</span>
               </span>
               <span className="player-status">
                 {p.reasonCategory && <span className="muted small">{t(`availability.reasons.${p.reasonCategory}`)}{p.reasonNote ? `: ${p.reasonNote}` : ''}</span>}

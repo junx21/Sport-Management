@@ -58,8 +58,30 @@ public class AbsenceService {
     public AbsenceView register(Long playerId, LocalDate start, LocalDate end, AbsenceCategory category, String note) {
         authz.requireFamilyOrStaffOfPlayer(playerId);
         Absence absence = absences.save(new Absence(playerId, start, end, category, note, currentUser.id()));
-        Instant from = start.atStartOfDay(zone).toInstant();
-        Instant to = end.plusDays(1).atStartOfDay(zone).toInstant();
+        markEvents(absence);
+        return toView(absence, squad.playerNames(List.of(playerId)).get(playerId));
+    }
+
+    /**
+     * Corrects an absence. The answers it had created are removed and the events of the new
+     * range are marked again, so the result is the same as cancelling it and registering a new one.
+     */
+    @Transactional
+    public AbsenceView update(Long absenceId, LocalDate start, LocalDate end, AbsenceCategory category,
+                              String note) {
+        Long playerId = authz.requireFamilyOrStaffOfAbsence(absenceId);
+        availability.deleteRowsOfAbsence(absenceId);
+        Absence absence = absences.findById(absenceId).orElseThrow(() -> new NotFoundException("Absence", absenceId));
+        absence.change(start, end, category, note);
+        absences.saveAndFlush(absence);
+        markEvents(absence);
+        return toView(absence, squad.playerNames(List.of(playerId)).get(playerId));
+    }
+
+    private void markEvents(Absence absence) {
+        Long playerId = absence.getPlayerId();
+        Instant from = absence.getStartDate().atStartOfDay(zone).toInstant();
+        Instant to = absence.getEndDate().plusDays(1).atStartOfDay(zone).toInstant();
         Instant now = clock.instant();
         for (EventView event : events.scheduledEvents(squad.teamIdsOfPlayer(playerId), from, to)) {
             Availability row = availability.findById(new Availability.Id(event.id(), playerId))
@@ -68,7 +90,6 @@ public class AbsenceService {
             availability.save(row);
             publisher.publishEvent(new AvailabilityChanged(event.id(), now));
         }
-        return toView(absence, squad.playerNames(List.of(playerId)).get(playerId));
     }
 
     /** Cancelling the absence deletes the rows it created (ON DELETE CASCADE): back to "no response". */

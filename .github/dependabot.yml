@@ -20,9 +20,20 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    groups:
+      actions:
+        patterns: ['*']
+  # The report fixes Java 21 (LTS) and Node 22 (LTS): only patch and minor images are proposed,
+  # a new major version is a decision for an ADR, not an automatic update.
   - package-ecosystem: docker
     directory: /backend
     schedule: { interval: monthly }
+    ignore:
+      - dependency-name: eclipse-temurin
+        update-types: ['version-update:semver-major']
   - package-ecosystem: docker
     directory: /frontend
     schedule: { interval: monthly }
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']

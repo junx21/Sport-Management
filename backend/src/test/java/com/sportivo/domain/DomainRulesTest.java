@@ -158,4 +158,48 @@ class DomainRulesTest {
                 .isInstanceOf(BusinessRuleException.class);
         assertThatCode(() -> new Announcement(1L, 1L, "t", "x".repeat(2000), false, NOW)).doesNotThrowAnyException();
     }
+
+    @Test
+    void theResultIsOnlyRecordedForAMatchThatHasStarted() {
+        Instant kickOff = NOW.plus(Duration.ofDays(3));
+        Event match = Event.match(1L, kickOff, kickOff.plusSeconds(7200), "Campo", null, "CD Norte", HomeAway.HOME);
+        assertThat(match.getGoalsFor()).isNull();
+        assertThatThrownBy(() -> match.recordResult(2, 1, NOW)).isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> match.recordResult(2, 100, kickOff)).isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> match.recordResult(-1, 0, kickOff)).isInstanceOf(BusinessRuleException.class);
+
+        match.recordResult(2, 1, kickOff.plusSeconds(7200));
+        assertThat(match.getGoalsFor()).isEqualTo(2);
+        assertThat(match.getGoalsAgainst()).isEqualTo(1);
+
+        Event training = Event.training(1L, kickOff, kickOff.plusSeconds(3600), "Campo", null);
+        assertThat(training.getGoalsAgainst()).isNull();
+        assertThatThrownBy(() -> training.recordResult(1, 0, kickOff)).isInstanceOf(BusinessRuleException.class);
+
+        match.cancel();
+        assertThatThrownBy(() -> match.recordResult(0, 0, kickOff)).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void anAbsenceCanBeCorrectedWithTheSameRulesAsANewOne() {
+        LocalDate start = LocalDate.of(2026, 12, 10);
+        Absence absence = new Absence(7L, start, start.plusDays(2), AbsenceCategory.ILLNESS, "Gripe", 3L);
+        absence.change(start.plusDays(1), start.plusDays(5), AbsenceCategory.HOLIDAY, "  ");
+        assertThat(absence.getStartDate()).isEqualTo(start.plusDays(1));
+        assertThat(absence.getEndDate()).isEqualTo(start.plusDays(5));
+        assertThat(absence.getCategory()).isEqualTo(AbsenceCategory.HOLIDAY);
+        assertThat(absence.getNote()).isNull();
+        assertThatThrownBy(() -> absence.change(start, start.minusDays(1), AbsenceCategory.HOLIDAY, null))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> absence.change(start, start.plusDays(181), AbsenceCategory.HOLIDAY, null))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void thePlayerDataCanBeCorrected() {
+        Player player = new Player(null, "Lucsa", "Martin", LocalDate.of(2013, 5, 2));
+        player.correct(" Lucas ", "Martín", LocalDate.of(2013, 5, 20));
+        assertThat(player.fullName()).isEqualTo("Lucas Martín");
+        assertThat(player.getBirthDate()).isEqualTo(LocalDate.of(2013, 5, 20));
+    }
 }

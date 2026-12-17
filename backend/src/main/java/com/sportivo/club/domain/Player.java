@@ -46,6 +46,13 @@ public class Player extends BaseEntity {
         return ageOn(birthDate, today) < MIN_AGE_OWN_LOGIN;
     }
 
+    /** The family corrects the name or the birth date of the player. */
+    public void correct(String firstName, String lastName, LocalDate birthDate) {
+        this.firstName = firstName.trim();
+        this.lastName = lastName.trim();
+        this.birthDate = birthDate;
+    }
+
     /** Right to erasure (NFR-L1): keep the row, remove the personal data. */
     public void anonymise() {
         this.firstName = "Deleted";

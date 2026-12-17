@@ -115,6 +115,39 @@ class AvailabilityIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    void correctingAnAbsenceMovesTheMarkedEvents() throws Exception {
+        long far = data.match(team.team(), 20);
+        LocalDate today = LocalDate.now(MADRID);
+        String absence = mvc.perform(postAs(team.parent(), Map.of("startDate", today.plusDays(4).toString(),
+                        "endDate", today.plusDays(8).toString(), "category", "ILLNESS"),
+                "/api/players/{p}/absences", team.child()))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long absenceId = json.readTree(absence).get("id").asLong();
+        assertThat(statusOf(match)).isEqualTo("NOT_AVAILABLE");
+        assertThat(statusOf(far)).isNull();
+
+        // the dates were wrong: the absence is three weeks later
+        mvc.perform(putAs(team.parent(), Map.of("startDate", today.plusDays(18).toString(),
+                        "endDate", today.plusDays(22).toString(), "category", "HOLIDAY", "note", "Viaje"),
+                "/api/absences/{a}", absenceId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(absenceId))
+                .andExpect(jsonPath("$.category").value("HOLIDAY"))
+                .andExpect(jsonPath("$.note").value("Viaje"));
+        assertThat(statusOf(match)).isNull();
+        assertThat(statusOf(far)).isEqualTo("NOT_AVAILABLE");
+
+        // the same rules as a new absence, and only the family or the staff
+        mvc.perform(putAs(team.parent(), Map.of("startDate", today.plusDays(9).toString(),
+                        "endDate", today.plusDays(3).toString(), "category", "HOLIDAY"),
+                "/api/absences/{a}", absenceId)).andExpect(status().isUnprocessableEntity());
+        var other = data.fullTeam(0);
+        mvc.perform(putAs(other.parent(), Map.of("startDate", today.toString(), "endDate", today.toString(),
+                "category", "HOLIDAY"), "/api/absences/{a}", absenceId)).andExpect(status().isForbidden());
+        assertThat(statusOf(far)).isEqualTo("NOT_AVAILABLE");
+    }
+
+    @Test
     void absencesLongerThan180DaysAreRejected() throws Exception {
         LocalDate from = LocalDate.now();
         mvc.perform(postAs(team.parent(), Map.of("startDate", from.toString(), "endDate",

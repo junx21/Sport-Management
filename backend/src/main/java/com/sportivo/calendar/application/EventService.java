@@ -104,6 +104,15 @@ public class EventService {
         return EventView.of(event, team.name());
     }
 
+    /** The coach records the final score of a played match. */
+    @Transactional
+    public EventView recordResult(Long eventId, int goalsFor, int goalsAgainst) {
+        Event event = load(eventId);
+        authz.requireStaffOfTeam(event.getTeamId());
+        event.recordResult(goalsFor, goalsAgainst, clock.instant());
+        return EventView.of(event, squad.team(event.getTeamId()).name());
+    }
+
     @Transactional
     public EventView cancel(Long eventId) {
         Event event = load(eventId);
