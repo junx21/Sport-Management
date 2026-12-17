@@ -54,6 +54,13 @@ test('NFR-U2 calendar (list view)', async ({ page }) => {
   await expectNoSeriousViolations(page, 'calendar (list)');
 });
 
+test('NFR-U2 calendar (month view)', async ({ page }) => {
+  await login(page, COACH);
+  await page.getByRole('button', { name: /^Mes$/ }).click();
+  await expect(page.getByRole('gridcell').first()).toBeVisible();
+  await expectNoSeriousViolations(page, 'calendar (month)');
+});
+
 test('NFR-U2 detail of the next match', async ({ page }) => {
   await login(page, PARENT);
   await openNextMatch(page, /^List$/);
