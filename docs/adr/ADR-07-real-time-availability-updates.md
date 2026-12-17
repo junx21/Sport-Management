@@ -1,0 +1,10 @@
+# ADR-07: Real-time availability updates
+
+- **Status:** Amended twice (Sprint 6 after ST-07; December 2026, Server-Sent Events)
+- **Context:** The coach should see the availability count update without reloading (G3: under 2 s).
+- **Options considered:** (a) WebSockets / STOMP; (b) Server-Sent Events; (c) short polling with TanStack Query.
+- **Outcome (first version):** Polling every 10 s on the event and call-up screens, only while the tab is visible.
+- **Amendment 1 (Sprint 6):** ST-07 showed that 10 s missed G3, so the call-up screen polled every 1.5 s (`CALLUP_POLL_MS`).
+- **Amendment 2:** Server-Sent Events, option (b). `GET /api/events/{eventId}/availability/stream` keeps one connection per open screen; after the commit of a change (`AvailabilityChanged`, sent by `AvailabilityService.answer` and by absences) every connection of the event gets a message with only the event id, and the client reloads the counts through the normal API, so the privacy filter of NFR-L2 stays in one place. The client uses `fetch` instead of `EventSource` so the token goes in the `Authorization` header and never in the URL. A heartbeat every 25 s keeps the connection open through proxies. Polling stays as a fallback: 1.5 s on the call-up screen and 10 s on the event screen, only while the stream is not connected.
+- **Impact:** The coach sees a new answer as soon as it is committed (`AvailabilityStreamIntegrationTest` measures it, `[measure] ST-07` in the CI log) and, while connected, the call-up screen sends 6 requests per minute instead of 40. Cost: one open connection per screen; the emitters live in the memory of one instance, which is enough for the single API instance of ADR-08 (several instances would need a shared broker). WebSockets were not needed because the browser never sends data through the channel.
+- **Where in the code:** `availability/web/AvailabilityStream.java`, `AvailabilityController.stream`, `availability/domain/AvailabilityChanged.java`, `SecurityConfig` (async dispatch), `frontend/src/features/availability/live.ts`, `availability/api.ts`, `callup/api.ts`.

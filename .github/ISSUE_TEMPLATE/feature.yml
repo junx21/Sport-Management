@@ -1,0 +1,35 @@
+name: Feature / task
+description: Work item of a sprint (use case, requirement or technical task)
+labels: ["enhancement"]
+body:
+  - type: input
+    id: ref
+    attributes:
+      label: Use case / requirement
+      description: e.g. UC-10, NFR-P1, ADR-07
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What has to be done
+      description: Acceptance criteria, including the business rule of the use case
+    validations:
+      required: true
+  - type: dropdown
+    id: moscow
+    attributes:
+      label: Priority (MoSCoW)
+      options: ["Must", "Should", "Could", "Won't (this time)"]
+    validations:
+      required: true
+  - type: dropdown
+    id: estimate
+    attributes:
+      label: Estimate
+      options: ["1 h", "2 h", "half a day", "1 day", "2 days", "more (split it)"]
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options: ["security", "club", "calendar", "availability", "callup", "notification", "infrastructure", "front-end shell", "documentation"]

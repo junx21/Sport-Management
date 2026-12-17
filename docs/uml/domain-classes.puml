@@ -1,0 +1,69 @@
+@startuml domain-classes
+' Domain class diagram (Section 3.2.1), aligned with the JPA entities of each module.
+hide empty members
+skinparam classAttributeIconSize 0
+
+package security {
+  class AppUser { -email: String\n-passwordHash: String\n-fullName: String\n-locale: String\n-emailReminders: boolean\n-failedAttempts: short\n-lockedUntil: Instant\n+registerFailedAttempt()\n+anonymise() }
+  class RefreshToken { -tokenHash: String\n-expiresAt: Instant\n-revokedAt: Instant\n+revoke() }
+}
+package club {
+  class Club { -name\n-city\n-sport }
+  class Season { -label\n-startDate: LocalDate\n-endDate: LocalDate }
+  class Team { -name\n-category }
+  class TeamStaff { -role: StaffRole }
+  class Player { -firstName\n-lastName\n-birthDate\n+isUnder14() }
+  class TeamPlayer { -shirtNumber\n-preferredPosition }
+  class ParentLink { -status: ParentLinkStatus\n-consentAt\n+approve()\n+reject() }
+  class Invitation { -email\n-role\n-tokenHash\n-expiresAt\n-usedAt\n+markUsed() }
+}
+package calendar {
+  class Event { -type: EventType\n-startsAt\n-endsAt\n-venue\n-availabilityDeadline\n-status\n+reschedule()\n+cancel() }
+  class MatchDetail { -opponent\n-homeAway }
+}
+package availability {
+  class Availability { -status\n-reasonCategory\n-reasonNote\n-answeredAt\n+answer() }
+  class Absence { -startDate\n-endDate\n-category\n-note }
+}
+package callup {
+  class CallUp { -status: CallUpStatus\n-meetingPoint\n-meetingTime\n-formation\n-version\n+publish()\n+publishLineUp()\n+cancel() }
+  interface CallUpState <<sealed>>
+  class CallUpPlayer { -overrideConfirmed }
+  class LineUpSlot { -role: SlotRole\n-position }
+  CallUpState <|.. Draft
+  CallUpState <|.. Published
+  CallUpState <|.. LinedUp
+  CallUpState <|.. Cancelled
+}
+package notification {
+  class Notification { -type\n-title\n-body\n-link\n-readAt }
+  class Announcement { -title\n-body\n-pinned }
+  class ReminderLog { -sentAt }
+}
+
+AppUser "1" -- "0..*" RefreshToken
+AppUser "1" -- "0..*" Club : manages >
+Club "1" *-- "1..*" Team
+Season "1" -- "0..*" Team
+Team "1" -- "1..*" TeamStaff
+AppUser "1" -- "0..*" TeamStaff
+Team "1" -- "0..*" TeamPlayer
+Player "1" -- "0..*" TeamPlayer
+AppUser "0..1" -- "0..1" Player : own login (14+) >
+(AppUser, Player) .. ParentLink
+note on link: parent 1..*, player 0..2
+Team "1" -- "0..*" Invitation
+Team "1" -- "0..*" Event
+Event "1" -- "0..1" MatchDetail
+Event "1" -- "0..*" Availability
+Player "1" -- "0..*" Availability
+Absence "0..1" -- "0..*" Availability : creates >
+Player "1" -- "0..*" Absence
+Event "1" -- "0..1" CallUp
+CallUp "1" *-- "11..18" CallUpPlayer
+CallUpPlayer "1" -- "0..1" LineUpSlot
+CallUp o-- CallUpState : state
+Team "1" -- "0..*" Announcement
+AppUser "1" -- "0..*" Notification
+Event "1" -- "0..*" ReminderLog
+@enduml

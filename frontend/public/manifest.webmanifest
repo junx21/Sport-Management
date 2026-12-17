@@ -1,0 +1,17 @@
+{
+  "name": "Sportivo",
+  "short_name": "Sportivo",
+  "description": "Calendario, disponibilidad y convocatorias para clubes de fútbol amateur",
+  "lang": "es",
+  "start_url": "/calendar",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f9",
+  "theme_color": "#0f1b2d",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

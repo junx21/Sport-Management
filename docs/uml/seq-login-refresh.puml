@@ -1,0 +1,72 @@
+@startuml seq-login-refresh
+' UC-01 / NFR-S2: login with a 60-minute access JWT and a rotating refresh token (14 days).
+' Sources: AuthService, JwtService, JwtAuthFilter, frontend/src/api/client.ts and tokenStore.ts.
+actor User
+participant "React SPA\n(client.ts, tokenStore)" as SPA
+participant JwtAuthFilter as F
+participant AuthController
+participant AuthService
+participant JwtService
+participant AppUser
+database PostgreSQL
+
+== Login ==
+User -> SPA : e-mail + password
+SPA -> AuthController : POST /api/auth/login
+AuthController -> AuthService : login(email, password)
+AuthService -> PostgreSQL : users.findByEmail(email)
+alt unknown e-mail
+  AuthService -> AuthService : passwordEncoder.matches(password, DUMMY_HASH)\n(same time as a real check)
+  AuthService --> SPA : BadCredentialsException -> 401 BAD_CREDENTIALS
+else user.isLocked(now)
+  AuthService --> SPA : LockedException -> 423 ACCOUNT_LOCKED
+else wrong password
+  AuthService -> AppUser : registerFailedAttempt(now, 5, 15 min)
+  AuthService -> PostgreSQL : commit failedAttempts / lockedUntil\n(@Transactional(noRollbackFor = AuthenticationException))
+  AuthService --> SPA : BadCredentialsException -> 401 BAD_CREDENTIALS
+else correct password
+  AuthService -> AppUser : registerSuccessfulLogin()
+  AuthService -> AuthService : issueTokens(user)
+  AuthService -> PostgreSQL : roles.rolesOf(userId)
+  AuthService -> JwtService : createAccessToken(user, roles)
+  JwtService --> AuthService : JWT (claims email, roles; exp = now + 60 min)
+  AuthService -> AuthService : TokenHasher.newToken()
+  AuthService -> PostgreSQL : refreshTokens.save(new RefreshToken(userId,\nsha256(raw), now + 14 days))
+  AuthService --> AuthController : AuthTokens(access, 3600, rawRefresh, user, roles)
+  AuthController --> SPA : 200 AuthResponse
+  SPA -> SPA : tokenStore.save(): access JWT in memory,\nrefresh token in localStorage
+end
+
+== API call with the access token ==
+SPA -> F : GET /api/... (Authorization: Bearer JWT)
+F -> JwtService : parse(token)
+alt valid
+  JwtService --> F : Optional<AuthUser>
+  F -> F : authenticate(user)
+else expired or invalid
+  JwtService --> F : Optional.empty()
+  F --> SPA : 401 (authenticationEntryPoint)
+end
+
+== Renewal (expires in < 30 s, after a reload, or after a 401) ==
+SPA -> SPA : refreshTokens(): one request even for\nseveral 401 at the same time
+SPA -> AuthController : POST /api/auth/refresh {refreshToken}
+AuthController -> AuthService : refresh(raw)
+AuthService -> PostgreSQL : refreshTokens.findByTokenHash(TokenHasher.sha256(raw))
+alt active token
+  AuthService -> AuthService : token.revoke(now)
+  AuthService -> PostgreSQL : users.findById(token.getUserId())
+  AuthService -> AuthService : issueTokens(user)
+  AuthService -> PostgreSQL : commit: old token revoked + new RefreshToken saved
+  AuthController --> SPA : 200 AuthResponse (new access + new refresh)
+  SPA -> SPA : tokenStore.save(), retry the request once
+else token.isRevoked(): reuse of an old token
+  AuthService -> PostgreSQL : refreshTokens.revokeAllOfUser(userId, now)\n(committed: noRollbackFor = AuthenticationException)
+  AuthService -> AuthService : log.warn("Reuse of a revoked refresh token for user {}")
+  AuthService --> SPA : BadCredentialsException -> 401
+  SPA -> SPA : tokenStore.clear() -> login screen
+else unknown or expired (!token.isActive(now))
+  AuthService --> SPA : BadCredentialsException -> 401
+  SPA -> SPA : tokenStore.clear() -> login screen
+end
+@enduml

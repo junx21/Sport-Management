@@ -1,0 +1,21 @@
+name: Bug
+description: Something does not work as the use case says
+labels: ["bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: input
+    id: ref
+    attributes:
+      label: Use case / test case
+      description: e.g. UC-08, IT-03

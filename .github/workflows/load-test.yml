@@ -1,0 +1,29 @@
+# NFR-P1: 95 % of API requests under 200 ms with 100 concurrent users. Run against staging.
+name: Load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Base URL of the staging API
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - run: k6 run --summary-export=summary.json perf/load-test.js
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          K6_EMAIL: ${{ secrets.LOADTEST_EMAIL }}
+          K6_PASSWORD: ${{ secrets.LOADTEST_PASSWORD }}
+      - run: jq '.metrics.http_req_duration' summary.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: k6-summary
+          path: summary.json

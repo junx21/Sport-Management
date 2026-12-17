@@ -1,0 +1,16 @@
+@startuml seq-reminder
+' Section 3.2.5: scheduled reminder (UC-14).
+participant "@Scheduled ReminderJob" as Job
+participant ReminderService
+database PostgreSQL
+participant ReminderDueListener
+participant NotificationService
+Job -> ReminderService : run() every 15 min
+ReminderService -> PostgreSQL : events with deadline in next 24 h
+ReminderService -> PostgreSQL : players with no answer and no reminder sent
+loop for each pending player
+  ReminderService -> PostgreSQL : insert reminder_log (PK: once per player and event)
+  ReminderService ->> ReminderDueListener : ReminderDue (after commit)
+end
+ReminderDueListener -> NotificationService : in-app + e-mail to player or parents
+@enduml

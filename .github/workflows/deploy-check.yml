@@ -1,0 +1,56 @@
+# ADR-08: checks a deployed system with one click (Actions → Deployment check → Run workflow).
+name: Deployment check
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: URL of the API on Render (https://...onrender.com)
+        required: true
+      web_url:
+        description: URL of the front end on Vercel (https://...vercel.app)
+        required: true
+      e2e:
+        description: Run the Playwright tests (needs the demo profile on the server)
+        type: boolean
+        default: false
+
+jobs:
+  headers:
+    name: Health, HTTPS, CORS and security headers (NFR-S4, NFR-R1)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-deploy.sh "${{ inputs.api_url }}" "${{ inputs.web_url }}"
+
+  lighthouse:
+    name: Lighthouse on the deployed front end (ST-05, NFR-P2)
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          npx -y @lhci/cli@0.14 collect --url="${{ inputs.web_url }}/login" --numberOfRuns=3 \
+            --settings.formFactor=mobile --settings.screenEmulation.width=360 \
+            --settings.screenEmulation.height=780 --settings.screenEmulation.deviceScaleFactor=2
+          npx -y @lhci/cli@0.14 assert --assertions.categories:performance="error" \
+            --assertions.categories:accessibility="error" || true
+          npx -y @lhci/cli@0.14 upload --target=temporary-public-storage
+
+  e2e:
+    name: Playwright against the deployed system (ST-01, ST-02)
+    if: ${{ inputs.e2e }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          E2E_BASE_URL: ${{ inputs.web_url }}

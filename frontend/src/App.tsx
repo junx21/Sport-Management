@@ -1,143 +1,55 @@
-import { useState } from 'react';
-import './App.css';
+import { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes } from 'react-router';
+import { RequireAuth } from './auth/RequireAuth';
+import { Layout } from './components/Layout';
+import { LoginPage } from './features/auth/LoginPage';
+import { Loading } from './components/ui';
 
-function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [activeTab, setActiveTab] = useState('calendar');
+/*
+ * Code splitting (NFR-P2): only the login page is in the first bundle, every other page is
+ * downloaded when it is opened, so the first screen paints sooner on a mobile connection.
+ */
+const CalendarPage = lazy(() => import('./features/calendar/CalendarPage').then((m) => ({ default: m.CalendarPage })));
+const EventDetailPage = lazy(() => import('./features/calendar/EventDetailPage').then((m) => ({ default: m.EventDetailPage })));
+const EventFormPage = lazy(() => import('./features/calendar/EventFormPage').then((m) => ({ default: m.EventFormPage })));
+const ImportFixturesPage = lazy(() => import('./features/calendar/ImportFixturesPage').then((m) => ({ default: m.ImportFixturesPage })));
+const CallUpBuilderPage = lazy(() => import('./features/callup/CallUpBuilderPage').then((m) => ({ default: m.CallUpBuilderPage })));
+const TeamsPage = lazy(() => import('./features/teams/TeamsPage').then((m) => ({ default: m.TeamsPage })));
+const TeamMembersPage = lazy(() => import('./features/teams/TeamMembersPage').then((m) => ({ default: m.TeamMembersPage })));
+const AbsencesPage = lazy(() => import('./features/availability/AbsencesPage').then((m) => ({ default: m.AbsencesPage })));
+const AnnouncementsPage = lazy(() => import('./features/notifications/AnnouncementsPage').then((m) => ({ default: m.AnnouncementsPage })));
+const NotificationsPage = lazy(() => import('./features/notifications/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
+const DeliveryStatsPage = lazy(() => import('./features/notifications/DeliveryStatsPage').then((m) => ({ default: m.DeliveryStatsPage })));
+const AccountPage = lazy(() => import('./features/account/AccountPage').then((m) => ({ default: m.AccountPage })));
+const RegisterPage = lazy(() => import('./features/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const InvitePage = lazy(() => import('./features/auth/InvitePage').then((m) => ({ default: m.InvitePage })));
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoggedIn(true);
-  };
-
-  if (!isLoggedIn) {
-    return (
-      <div className="login-wrapper">
-        <div className="login-glass-card">
-          <div className="brand">
-            <span className="logo-icon">⚽</span>
-            <h1>Sportivo</h1>
-          </div>
-          <p className="subtitle">Gestión inteligente para tu club</p>
-          
-          <form className="login-form" onSubmit={handleLogin}>
-            <div className="input-group">
-              <input type="email" placeholder="ejemplo@sportivo.com" defaultValue="manager@sportivo.com" required />
-            </div>
-            <div className="input-group">
-              <input type="password" placeholder="••••••••" defaultValue="password" required />
-            </div>
-            <button type="submit" className="primary-btn pulse-anim">Entrar al Demo</button>
-          </form>
-          
-          <p className="demo-notice">
-            * Backend inactivo. Haz clic en "Entrar al Demo" para ver la interfaz (bypasea el login real).
-          </p>
-        </div>
-      </div>
-    );
-  }
-
+export function App() {
   return (
-    <div className="dashboard-layout">
-      {/* Sidebar */}
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <span className="logo-icon">⚽</span>
-          <h2>Sportivo</h2>
-        </div>
-        <nav className="nav-menu">
-          <button className={`nav-item ${activeTab === 'calendar' ? 'active' : ''}`} onClick={() => setActiveTab('calendar')}>
-            📅 Calendario
-          </button>
-          <button className={`nav-item ${activeTab === 'team' ? 'active' : ''}`} onClick={() => setActiveTab('team')}>
-            👥 Mi Equipo
-          </button>
-          <button className={`nav-item ${activeTab === 'callups' ? 'active' : ''}`} onClick={() => setActiveTab('callups')}>
-            📋 Convocatorias
-          </button>
-        </nav>
-        <div className="sidebar-footer">
-          <div className="user-profile">
-            <div className="avatar">M</div>
-            <div className="user-info">
-              <span className="user-name">Manager Demo</span>
-              <span className="user-role">Entrenador</span>
-            </div>
-          </div>
-          <button className="logout-btn" onClick={() => setIsLoggedIn(false)}>Salir</button>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <main className="main-content">
-        <header className="topbar">
-          <h2>{activeTab === 'calendar' ? 'Calendario de Temporada' : activeTab === 'team' ? 'Mi Equipo' : 'Convocatorias'}</h2>
-          <div className="topbar-actions">
-            <button className="action-btn">🔔 Notificaciones (2)</button>
-          </div>
-        </header>
-
-        <div className="content-area">
-          {activeTab === 'calendar' && (
-            <div className="dashboard-grid">
-              <div className="glass-card stat-card">
-                <h3>Próximo Partido</h3>
-                <div className="match-info">
-                  <span className="date">Sáb, 24 Oct - 10:00 AM</span>
-                  <div className="teams">
-                    <strong>Sportivo FC</strong> vs <strong>Real San José</strong>
-                  </div>
-                  <span className="venue">📍 Campo Municipal (Local)</span>
-                </div>
-                <button className="secondary-btn mt-3">Ver Convocatoria</button>
-              </div>
-
-              <div className="glass-card stat-card">
-                <h3>Asistencia (Entrenamiento Hoy)</h3>
-                <div className="attendance-stats">
-                  <div className="stat">
-                    <span className="value success">18</span>
-                    <span className="label">Disponibles</span>
-                  </div>
-                  <div className="stat">
-                    <span className="value danger">3</span>
-                    <span className="label">Ausentes</span>
-                  </div>
-                  <div className="stat">
-                    <span className="value warning">1</span>
-                    <span className="label">Duda</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'team' && (
-            <div className="glass-card">
-              <h3>Plantilla Principal</h3>
-              <p>Aquí se mostrará la lista de jugadores y sus padres asociados.</p>
-              <div className="player-list-mock">
-                <div className="player-row"><span>Carlos López</span> <span className="status available">Disponible</span></div>
-                <div className="player-row"><span>Andrés Silva</span> <span className="status injured">Lesionado (2 semanas)</span></div>
-                <div className="player-row"><span>Miguel García</span> <span className="status available">Disponible</span></div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'callups' && (
-            <div className="glass-card">
-              <h3>Diseñar Convocatoria</h3>
-              <p>Arrastra jugadores disponibles a la convocatoria y al once titular.</p>
-              <div className="pitch-mock">
-                <div className="pitch-overlay">Gestor de Alineaciones (Próximamente)</div>
-              </div>
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
+    <Suspense fallback={<Loading />}>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/invite/:token" element={<InvitePage />} />
+        <Route element={<RequireAuth />}>
+          <Route element={<Layout />}>
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/events/:eventId" element={<EventDetailPage />} />
+            <Route path="/events/:eventId/edit" element={<EventFormPage />} />
+            <Route path="/events/:eventId/callup" element={<CallUpBuilderPage />} />
+            <Route path="/teams" element={<TeamsPage />} />
+            <Route path="/teams/:teamId/members" element={<TeamMembersPage />} />
+            <Route path="/teams/:teamId/announcements" element={<AnnouncementsPage />} />
+            <Route path="/teams/:teamId/events/new" element={<EventFormPage />} />
+            <Route path="/teams/:teamId/import" element={<ImportFixturesPage />} />
+            <Route path="/absences" element={<AbsencesPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/notifications/delivery" element={<DeliveryStatsPage />} />
+            <Route path="/account" element={<AccountPage />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<Navigate to="/calendar" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
-
-export default App;

@@ -1,0 +1,23 @@
+backend $ java -jar checkstyle-10.20.1-all.jar -c config/checkstyle.xml src/main/java | tail -1
+Checkstyle ends with 146 errors.
+Audit done.
+
+backend $ java -jar checkstyle-10.20.1-all.jar -c config/checkstyle.xml src/main/java | grep -oE '\[[A-Za-z]+\]$' | sort | uniq -c | sort -rn
+Checkstyle ends with 146 errors.
+     77 [MagicNumber]
+     57 [NeedBraces]
+     10 [LineLength]
+      1 [MethodLength]
+      1 [IllegalCatch]
+
+backend $ java -jar checkstyle-10.20.1-all.jar -c config/checkstyle.xml src/main/java | grep -E 'MethodLength|IllegalCatch|CallUp.java.*MagicNumber|Absence.java.*Magic' | sed 's#src/main/java/com/sportivo/##'
+Checkstyle ends with 146 errors.
+[ERROR] notification/application/NotificationService.java:80:11: Catching 'RuntimeException' is not allowed. [IllegalCatch]
+[ERROR] callup/domain/CallUp.java:46:40: '20' is a magic number. [MagicNumber]
+[ERROR] callup/domain/CallUp.java:52:46: '150' is a magic number. [MagicNumber]
+[ERROR] callup/domain/CallUp.java:58:22: '10' is a magic number. [MagicNumber]
+[ERROR] availability/domain/Absence.java:31:40: '20' is a magic number. [MagicNumber]
+[ERROR] availability/domain/Absence.java:34:22: '500' is a magic number. [MagicNumber]
+[ERROR] availability/domain/Absence.java:51:45: '500' is a magic number. [MagicNumber]
+[ERROR] calendar/application/FixtureImportService.java:101:5: Method validate length is 41 lines (max allowed is 40). [MethodLength]
+

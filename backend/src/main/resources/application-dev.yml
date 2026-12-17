@@ -1,0 +1,17 @@
+# Local development: docker compose up, demo data and a local SMTP catcher (Mailpit).
+spring:
+  datasource:
+    password: ${SPRING_DATASOURCE_PASSWORD:sportivo}
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+  jpa:
+    show-sql: false
+
+sportivo:
+  jwt:
+    # Only for local development. Production must set JWT_SECRET.
+    secret: ${JWT_SECRET:ZGV2LW9ubHktc2VjcmV0LWZvci1zcG9ydGl2by1jaGFuZ2UtaW4tcHJvZHVjdGlvbiE=}
+
+logging:
+  level:
+    com.sportivo: DEBUG

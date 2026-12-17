@@ -1,0 +1,8 @@
+# Optional profile for a staging or demo server: loads the demo data of the dev profile
+# (club, teams, players, coach@sportivo.com / parent@sportivo.com, password Sportivo2026),
+# so the Playwright tests, k6 (ST-04) and Lighthouse can run against the deployed system.
+# Use it ONLY on a new, empty database (SPRING_PROFILES_ACTIVE=prod,demo on the first deploy)
+# and NEVER with real users: the demo passwords are public.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed

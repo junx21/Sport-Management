@@ -1,0 +1,53 @@
+@startuml state-callup
+' Section 4.2.3 (State pattern): life cycle of a CallUp. Sources: callup/domain/CallUpState,
+' Draft, Published, LinedUp, Cancelled, CallUp and CallUpStatus. Rejected operations throw
+' IllegalCallUpTransition (409 ILLEGAL_CALL_UP_TRANSITION).
+hide empty description
+
+[*] --> DRAFT : CallUpService.loadOrCreate(eventId)\n-> new CallUp(eventId)
+
+state DRAFT : class Draft
+state DRAFT : visibleToPlayers() = false
+state DRAFT : canChangePlayers() = true
+state DRAFT : saveDraft: allowed, stays in DRAFT
+state DRAFT : publishLineUp: rejected
+
+state PUBLISHED : class Published
+state PUBLISHED : visibleToPlayers() = true
+state PUBLISHED : canChangePlayers() = true
+state PUBLISHED : publish again: allowed, stays in PUBLISHED\n(notifies only added / removed players,\nor everybody if the meeting changed)
+state PUBLISHED : saveDraft: rejected
+
+state LINED_UP : class LinedUp
+state LINED_UP : visibleToPlayers() = true
+state LINED_UP : canChangePlayers() = false
+state LINED_UP : publishLineUp again: allowed, stays in LINED_UP\n(clearLineUp() + checks again)
+state LINED_UP : saveDraft, publish: rejected
+
+state CANCELLED : class Cancelled
+state CANCELLED : visibleToPlayers() = true (shown as cancelled)
+state CANCELLED : canChangePlayers() = false
+state CANCELLED : saveDraft, publish, publishLineUp, cancel: rejected
+
+DRAFT --> PUBLISHED : publish\n[checkSquadSize(): 11..18 players,\ncheckMeetingBeforeKickOff(): point and time,\nmeeting >= 15 min before kick-off]\n/ CallUpPublished (everybody)
+PUBLISHED --> LINED_UP : publishLineUp\n[checkElevenStartersAndOneGoalkeeper(),\ncheckOnlyCalledUpPlayersInLineUp()]\n/ LineUpPublished
+
+DRAFT --> CANCELLED : cancel
+PUBLISHED --> CANCELLED : cancel
+LINED_UP --> CANCELLED : cancel
+
+note bottom of CANCELLED
+  cancel comes from CallUpService.cancel(eventId)
+  (POST /api/events/{id}/callup/cancel) or from
+  CallUpEventListener.on(EventCancelled) ->
+  CallUpService.cancelIfExists(eventId)
+  in the same transaction as the match.
+end note
+note right of DRAFT
+  CallUp keeps the state object and the
+  status column in step: changeState(next)
+  sets state = next and status = next.status().
+  On load: @PostLoad restoreState()
+  -> state = status.toState().
+end note
+@enduml
