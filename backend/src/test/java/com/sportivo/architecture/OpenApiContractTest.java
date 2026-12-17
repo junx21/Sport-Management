@@ -1,7 +1,7 @@
 package com.sportivo.architecture;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.sportivo.support.IntegrationTest;
+import com.sportivo.support.PostgresIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
@@ -19,7 +19,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * ADR-02: the front-end types are generated from docs/openapi.yaml. This test fails
  * if a controller adds, renames or removes an endpoint without updating the contract.
  */
-class OpenApiContractTest extends IntegrationTest {
+class OpenApiContractTest extends PostgresIntegrationTest {
 
     private static final Set<String> METHODS = Set.of("get", "post", "put", "patch", "delete");
 

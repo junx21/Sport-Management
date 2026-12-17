@@ -2,13 +2,13 @@ package com.sportivo.architecture;
 
 import com.sportivo.availability.domain.Availability;
 import com.sportivo.shared.domain.FieldLimits;
-import com.sportivo.support.IntegrationTest;
+import com.sportivo.support.PostgresIntegrationTest;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** IT-13 (NFR-M4) and W4: the schema created by Flyway and the constants of the code. */
-class SchemaIntegrationTest extends IntegrationTest {
+class SchemaIntegrationTest extends PostgresIntegrationTest {
 
     private int length(String table, String column) {
         return data.jdbc().queryForObject("""

@@ -26,7 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import({TestcontainersConfiguration.class, TestData.class})
-public abstract class IntegrationTest {
+public abstract class PostgresIntegrationTest {
 
     @Autowired
     protected MockMvc mvc;

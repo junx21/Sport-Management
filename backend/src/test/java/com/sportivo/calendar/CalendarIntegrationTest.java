@@ -1,6 +1,6 @@
 package com.sportivo.calendar;
 
-import com.sportivo.support.IntegrationTest;
+import com.sportivo.support.PostgresIntegrationTest;
 import com.sportivo.support.TestData.Team;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** UC-05, UC-06 and UC-07. */
-class CalendarIntegrationTest extends IntegrationTest {
+class CalendarIntegrationTest extends PostgresIntegrationTest {
 
     private Team team;
     private Instant start;

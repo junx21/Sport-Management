@@ -1,7 +1,7 @@
 package com.sportivo.security;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.sportivo.support.IntegrationTest;
+import com.sportivo.support.PostgresIntegrationTest;
 import com.sportivo.support.TestData;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -19,7 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** UC-01, NFR-S2 and NFR-S4. */
-class AuthIntegrationTest extends IntegrationTest {
+class AuthIntegrationTest extends PostgresIntegrationTest {
 
     private ResultActions postJson(String url, Object body) throws Exception {
         return mvc.perform(withBody(post(url), body));

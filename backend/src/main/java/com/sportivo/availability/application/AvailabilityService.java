@@ -5,7 +5,6 @@ import com.sportivo.availability.application.AvailabilityViews.EventAvailability
 import com.sportivo.availability.application.AvailabilityViews.PlayerAnswer;
 import com.sportivo.availability.application.AvailabilityViews.SquadStatus;
 import com.sportivo.availability.domain.Availability;
-import com.sportivo.availability.domain.AvailabilityStatus;
 import com.sportivo.availability.domain.ReasonCategory;
 import com.sportivo.availability.persistence.AvailabilityRepository;
 import com.sportivo.calendar.application.EventService;
@@ -56,15 +55,14 @@ public class AvailabilityService {
      * the entity checks the reason and the note.
      */
     @Transactional
-    public PlayerAnswer answer(Long eventId, Long playerId, AvailabilityStatus status, ReasonCategory reason,
-                               String note) {
+    public PlayerAnswer answer(Long eventId, Long playerId, AnswerCommand cmd) {
         EventView event = events.summary(eventId);
         Instant now = clock.instant();
         boolean staff = authz.requireCanAnswerFor(event.teamId(), playerId);
         event.requireOpenForAnswers(staff, now);
         Availability row = availability.findById(new Availability.Id(eventId, playerId))
                 .orElseGet(() -> new Availability(eventId, playerId));
-        row.answer(status, reason, note, currentUser.id(), now);
+        row.answer(cmd.status(), cmd.reasonCategory(), cmd.reasonNote(), currentUser.id(), now);
         availability.save(row);
         return toAnswer(row, squad.playerNames(List.of(playerId)).get(playerId), null, null);
     }

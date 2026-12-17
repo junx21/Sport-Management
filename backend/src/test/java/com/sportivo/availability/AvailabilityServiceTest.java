@@ -1,7 +1,7 @@
 package com.sportivo.availability;
 
+import com.sportivo.availability.application.AnswerCommand;
 import com.sportivo.availability.application.AvailabilityService;
-import com.sportivo.availability.domain.AvailabilityStatus;
 import com.sportivo.availability.persistence.AvailabilityRepository;
 import com.sportivo.calendar.application.EventService;
 import com.sportivo.calendar.application.EventView;
@@ -61,7 +61,7 @@ class AvailabilityServiceTest {
         when(events.summary(42L)).thenReturn(match("2026-11-14T08:00:00Z", EventStatus.SCHEDULED));
         when(authorization.requireCanAnswerFor(TEAM, PLAYER)).thenReturn(false);
 
-        assertThatThrownBy(() -> service.answer(42L, PLAYER, AvailabilityStatus.AVAILABLE, null, null))
+        assertThatThrownBy(() -> service.answer(42L, PLAYER, AnswerCommand.available()))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("deadline");
         verify(availabilities, never()).save(any());
@@ -72,7 +72,7 @@ class AvailabilityServiceTest {
         when(events.summary(42L)).thenReturn(match("2026-11-14T08:00:00Z", EventStatus.SCHEDULED));
         when(authorization.requireCanAnswerFor(TEAM, PLAYER)).thenReturn(true);
 
-        var answer = service.answer(42L, PLAYER, AvailabilityStatus.AVAILABLE, null, null);
+        var answer = service.answer(42L, PLAYER, AnswerCommand.available());
 
         assertThat(answer.status().name()).isEqualTo("AVAILABLE");
         verify(availabilities).save(any());
@@ -83,7 +83,7 @@ class AvailabilityServiceTest {
         when(events.summary(42L)).thenReturn(match("2026-11-14T12:00:00Z", EventStatus.CANCELLED));
         when(authorization.requireCanAnswerFor(TEAM, PLAYER)).thenReturn(true);
 
-        assertThatThrownBy(() -> service.answer(42L, PLAYER, AvailabilityStatus.AVAILABLE, null, null))
+        assertThatThrownBy(() -> service.answer(42L, PLAYER, AnswerCommand.available()))
                 .isInstanceOf(ConflictException.class);
         verify(availabilities, never()).save(any());
     }
@@ -94,7 +94,7 @@ class AvailabilityServiceTest {
         when(authorization.requireCanAnswerFor(TEAM, PLAYER))
                 .thenThrow(new org.springframework.security.access.AccessDeniedException("Forbidden"));
 
-        assertThatThrownBy(() -> service.answer(42L, PLAYER, AvailabilityStatus.AVAILABLE, null, null))
+        assertThatThrownBy(() -> service.answer(42L, PLAYER, AnswerCommand.available()))
                 .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
         verify(availabilities, never()).save(any());
     }

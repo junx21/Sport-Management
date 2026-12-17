@@ -1,6 +1,6 @@
 package com.sportivo.availability;
 
-import com.sportivo.support.IntegrationTest;
+import com.sportivo.support.PostgresIntegrationTest;
 import com.sportivo.support.TestData.Team;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** UC-08 and UC-09. */
-class AvailabilityIntegrationTest extends IntegrationTest {
+class AvailabilityIntegrationTest extends PostgresIntegrationTest {
 
     private static final ZoneId MADRID = ZoneId.of("Europe/Madrid");
 

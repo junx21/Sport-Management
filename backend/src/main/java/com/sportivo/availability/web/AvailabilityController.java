@@ -1,5 +1,6 @@
 package com.sportivo.availability.web;
 
+import com.sportivo.availability.application.AnswerCommand;
 import com.sportivo.availability.application.AvailabilityService;
 import com.sportivo.availability.application.AvailabilityViews.EventAvailability;
 import com.sportivo.availability.application.AvailabilityViews.PlayerAnswer;
@@ -30,7 +31,8 @@ public class AvailabilityController {
     @PutMapping("/api/events/{eventId}/availability/{playerId}")
     public PlayerAnswer answer(@PathVariable Long eventId, @PathVariable Long playerId,
                                @Valid @RequestBody AnswerRequest req) {
-        return availability.answer(eventId, playerId, req.status(), req.reasonCategory(), req.reasonNote());
+        return availability.answer(eventId, playerId,
+                new AnswerCommand(req.status(), req.reasonCategory(), req.reasonNote()));
     }
 
     @GetMapping("/api/events/{eventId}/availability")

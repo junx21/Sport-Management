@@ -1,6 +1,6 @@
 package com.sportivo.security;
 
-import com.sportivo.support.IntegrationTest;
+import com.sportivo.support.PostgresIntegrationTest;
 import com.sportivo.support.TestData.Team;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * NFR-S1 and KPI of G1: "0 cross-family data leaks". Every protected endpoint must
  * answer 403 to a user of another family or another team.
  */
-class AuthorizationIntegrationTest extends IntegrationTest {
+class AuthorizationIntegrationTest extends PostgresIntegrationTest {
 
     private Team home;
     private Team other;

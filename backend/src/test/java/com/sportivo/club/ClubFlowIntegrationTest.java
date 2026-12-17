@@ -1,7 +1,7 @@
 package com.sportivo.club;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.sportivo.support.IntegrationTest;
+import com.sportivo.support.PostgresIntegrationTest;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** UC-02, UC-03 and UC-04 end to end. */
-class ClubFlowIntegrationTest extends IntegrationTest {
+class ClubFlowIntegrationTest extends PostgresIntegrationTest {
 
     private static final Pattern INVITE_LINK = Pattern.compile("/invite/([A-Za-z0-9_-]+)");
 

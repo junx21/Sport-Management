@@ -1,7 +1,7 @@
 package com.sportivo.notification;
 
 import com.sportivo.notification.application.ReminderService;
-import com.sportivo.support.IntegrationTest;
+import com.sportivo.support.PostgresIntegrationTest;
 import com.sportivo.support.TestData.Team;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** UC-13, UC-14, NFR-R3 (Observer + Strategy). */
-class NotificationIntegrationTest extends IntegrationTest {
+class NotificationIntegrationTest extends PostgresIntegrationTest {
 
     @Autowired
     private ReminderService reminders;

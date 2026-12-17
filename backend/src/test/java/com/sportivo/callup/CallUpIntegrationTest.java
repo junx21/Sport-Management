@@ -1,6 +1,6 @@
 package com.sportivo.callup;
 
-import com.sportivo.support.IntegrationTest;
+import com.sportivo.support.PostgresIntegrationTest;
 import com.sportivo.support.TestData.Team;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** UC-10, UC-11 and UC-12. */
-class CallUpIntegrationTest extends IntegrationTest {
+class CallUpIntegrationTest extends PostgresIntegrationTest {
 
     private Team team;
     private long match;
