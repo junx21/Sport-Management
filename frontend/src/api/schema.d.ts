@@ -454,6 +454,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/players/{playerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["playerId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["correctPlayer"];
+        trace?: never;
+    };
     "/api/players/{playerId}/personal-data": {
         parameters: {
             query?: never;
@@ -499,6 +517,24 @@ export interface paths {
         };
         get: operations["event"];
         put: operations["updateEvent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{eventId}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["eventId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["recordResult"];
         post?: never;
         delete?: never;
         options?: never;
@@ -696,7 +732,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
+        put: operations["updateAbsence"];
         post?: never;
         delete: operations["cancelAbsence"];
         options?: never;
@@ -1057,8 +1093,16 @@ export interface components {
             playerId: number;
             firstName: string;
             lastName: string;
+            /** Format: date */
+            birthDate: string;
             status: components["schemas"]["ParentLinkStatus"];
             teamIds: number[];
+        };
+        PlayerDataRequest: {
+            firstName: string;
+            lastName: string;
+            /** Format: date */
+            birthDate: string;
         };
         ActablePlayer: {
             /** Format: int64 */
@@ -1171,6 +1215,16 @@ export interface components {
             status: components["schemas"]["EventStatus"];
             opponent?: string;
             homeAway?: components["schemas"]["HomeAway"];
+            /** Format: int32 */
+            goalsFor?: number;
+            /** Format: int32 */
+            goalsAgainst?: number;
+        };
+        ResultRequest: {
+            /** Format: int32 */
+            goalsFor: number;
+            /** Format: int32 */
+            goalsAgainst: number;
         };
         EventRequest: {
             type: components["schemas"]["EventType"];
@@ -2189,6 +2243,30 @@ export interface operations {
             };
         };
     };
+    correctPlayer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: components["parameters"]["playerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlayerDataRequest"];
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     erasePlayer: {
         parameters: {
             query?: never;
@@ -2267,6 +2345,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["EventRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventView"];
+                };
+            };
+        };
+    };
+    recordResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["eventId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultRequest"];
             };
         };
         responses: {
@@ -2550,6 +2654,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AbsenceView"][];
+                };
+            };
+        };
+    };
+    updateAbsence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                absenceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AbsenceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbsenceView"];
                 };
             };
         };
