@@ -20,7 +20,7 @@ jobs:
     name: Health, HTTPS, CORS and security headers (NFR-S4, NFR-R1)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: scripts/check-deploy.sh "${{ inputs.api_url }}" "${{ inputs.web_url }}"
 
   lighthouse:
@@ -43,8 +43,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
