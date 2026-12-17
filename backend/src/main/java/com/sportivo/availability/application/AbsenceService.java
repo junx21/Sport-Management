@@ -4,6 +4,7 @@ import com.sportivo.availability.application.AvailabilityViews.AbsenceView;
 import com.sportivo.availability.domain.Absence;
 import com.sportivo.availability.domain.AbsenceCategory;
 import com.sportivo.availability.domain.Availability;
+import com.sportivo.availability.domain.AvailabilityChanged;
 import com.sportivo.availability.domain.ReasonCategory;
 import com.sportivo.availability.persistence.AbsenceRepository;
 import com.sportivo.availability.persistence.AvailabilityRepository;
@@ -13,6 +14,7 @@ import com.sportivo.club.application.SquadService;
 import com.sportivo.security.application.AuthorizationService;
 import com.sportivo.security.application.CurrentUser;
 import com.sportivo.shared.domain.NotFoundException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,10 +37,11 @@ public class AbsenceService {
     private final CurrentUser currentUser;
     private final Clock clock;
     private final ZoneId zone;
+    private final ApplicationEventPublisher publisher;
 
     public AbsenceService(AbsenceRepository absences, AvailabilityRepository availability, EventService events,
                           SquadService squad, AuthorizationService authz, CurrentUser currentUser, Clock clock,
-                          ZoneId clubZone) {
+                          ZoneId clubZone, ApplicationEventPublisher publisher) {
         this.absences = absences;
         this.availability = availability;
         this.events = events;
@@ -47,6 +50,7 @@ public class AbsenceService {
         this.currentUser = currentUser;
         this.clock = clock;
         this.zone = clubZone;
+        this.publisher = publisher;
     }
 
     /** Marks every event of the player inside the range as "not available" (overriding earlier answers). */
@@ -62,6 +66,7 @@ public class AbsenceService {
                     .orElseGet(() -> new Availability(event.id(), playerId));
             row.markByAbsence(absence, now);
             availability.save(row);
+            publisher.publishEvent(new AvailabilityChanged(event.id(), now));
         }
         return toView(absence, squad.playerNames(List.of(playerId)).get(playerId));
     }

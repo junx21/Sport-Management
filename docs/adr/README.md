@@ -12,7 +12,7 @@ A decision is never deleted: when it changes it is marked **Amended** or **Super
 - [ADR-04: Authentication and authorisation](ADR-04-authentication-authorisation.md)
 - [ADR-05: Architectural style](ADR-05-architectural-style.md)
 - [ADR-06: Asynchronous notifications](ADR-06-asynchronous-notifications.md)
-- [ADR-07: Real-time availability updates](ADR-07-real-time-availability-updates.md) — Amended (Sprint 6)
+- [ADR-07: Real-time availability updates](ADR-07-real-time-availability-updates.md) — Amended (Sprint 6, then SSE)
 - [ADR-08: Deployment and CI](ADR-08-deployment-ci.md)
 - [ADR-09: Testing strategy](ADR-09-testing-strategy.md)
 

@@ -578,6 +578,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events/{eventId}/availability/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["eventId"];
+            };
+            cookie?: never;
+        };
+        /** @description ADR-07: Server-Sent Events. Sends 'ready' when connected and 'availability' ({eventId}) after every change; the client then reloads the counts. */
+        get: operations["availabilityStream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events/{eventId}/availability": {
         parameters: {
             query?: never;
@@ -2361,6 +2380,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ImportResult"];
                 };
+            };
+        };
+    };
+    availabilityStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: components["parameters"]["eventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Not a member of the team */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

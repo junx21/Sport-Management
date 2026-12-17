@@ -4,7 +4,8 @@ import { tokenStore } from '../auth/tokenStore';
 
 export type Schemas = components['schemas'];
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL ?? '';
+export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? '';
+const baseUrl = API_BASE_URL;
 
 /** Error thrown by every API call that does not return 2xx. `code` is translated by the UI. */
 export class ApiError extends Error {

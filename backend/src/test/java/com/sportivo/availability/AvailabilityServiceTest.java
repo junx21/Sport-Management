@@ -14,6 +14,7 @@ import com.sportivo.security.application.CurrentUser;
 import com.sportivo.shared.domain.BusinessRuleException;
 import com.sportivo.shared.domain.ConflictException;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.context.ApplicationEventPublisher;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -45,7 +46,8 @@ class AvailabilityServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AvailabilityService(availabilities, events, squad, authorization, currentUser, CLOCK);
+        service = new AvailabilityService(availabilities, events, squad, authorization, currentUser, CLOCK,
+                mock(ApplicationEventPublisher.class));
         when(currentUser.id()).thenReturn(21L);
         when(availabilities.findById(any())).thenReturn(Optional.empty());
     }

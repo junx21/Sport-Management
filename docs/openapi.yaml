@@ -316,6 +316,15 @@ paths:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ImportResult' } } } }
 
   # ----------------------------------------------------------------- availability (UC-08, UC-09)
+  /api/events/{eventId}/availability/stream:
+    parameters: [{ $ref: '#/components/parameters/eventId' }]
+    get:
+      tags: [Availability]
+      operationId: availabilityStream
+      description: "ADR-07: Server-Sent Events. Sends 'ready' when connected and 'availability' ({eventId}) after every change; the client then reloads the counts."
+      responses:
+        '200': { description: Event stream, content: { text/event-stream: { schema: { type: string } } } }
+        '403': { description: Not a member of the team }
   /api/events/{eventId}/availability:
     parameters: [{ $ref: '#/components/parameters/eventId' }]
     get:

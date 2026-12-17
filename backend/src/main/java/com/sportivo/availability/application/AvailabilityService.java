@@ -5,6 +5,7 @@ import com.sportivo.availability.application.AvailabilityViews.EventAvailability
 import com.sportivo.availability.application.AvailabilityViews.PlayerAnswer;
 import com.sportivo.availability.application.AvailabilityViews.SquadStatus;
 import com.sportivo.availability.domain.Availability;
+import com.sportivo.availability.domain.AvailabilityChanged;
 import com.sportivo.availability.domain.ReasonCategory;
 import com.sportivo.availability.persistence.AvailabilityRepository;
 import com.sportivo.calendar.application.EventService;
@@ -13,6 +14,7 @@ import com.sportivo.club.application.ClubViews.SquadMember;
 import com.sportivo.club.application.SquadService;
 import com.sportivo.security.application.AuthorizationService;
 import com.sportivo.security.application.CurrentUser;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,15 +40,24 @@ public class AvailabilityService {
     private final AuthorizationService authz;
     private final CurrentUser currentUser;
     private final Clock clock;
+    private final ApplicationEventPublisher publisher;
 
     public AvailabilityService(AvailabilityRepository availability, EventService events, SquadService squad,
-                               AuthorizationService authz, CurrentUser currentUser, Clock clock) {
+                               AuthorizationService authz, CurrentUser currentUser, Clock clock,
+                               ApplicationEventPublisher publisher) {
         this.availability = availability;
         this.events = events;
         this.squad = squad;
         this.authz = authz;
         this.currentUser = currentUser;
         this.clock = clock;
+        this.publisher = publisher;
+    }
+
+    /** ADR-07: who may follow the live counts of an event (any member of its team). */
+    @Transactional(readOnly = true)
+    public void requireCanWatch(Long eventId) {
+        authz.requireMemberOfEvent(eventId);
     }
 
     /**
@@ -64,6 +75,7 @@ public class AvailabilityService {
                 .orElseGet(() -> new Availability(eventId, playerId));
         row.answer(cmd.status(), cmd.reasonCategory(), cmd.reasonNote(), currentUser.id(), now);
         availability.save(row);
+        publisher.publishEvent(new AvailabilityChanged(eventId, now));
         return toAnswer(row, squad.playerNames(List.of(playerId)).get(playerId), null, null);
     }
 
