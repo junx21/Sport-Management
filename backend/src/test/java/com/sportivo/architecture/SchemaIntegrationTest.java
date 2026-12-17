@@ -23,8 +23,8 @@ class SchemaIntegrationTest extends PostgresIntegrationTest {
                 select count(*) from information_schema.tables
                 where table_schema = 'public' and table_type = 'BASE TABLE'
                   and table_name <> 'flyway_schema_history'""", Integer.class);
-        // 20 tables of Section 4.3 + delivery_failure (W3)
-        assertThat(tables).isEqualTo(21);
+        // 20 tables of Section 4.3 + delivery_failure (W3) + delivery_stats (G5)
+        assertThat(tables).isEqualTo(22);
         Integer failed = data.jdbc().queryForObject(
                 "select count(*) from flyway_schema_history where not success", Integer.class);
         assertThat(failed).isZero();

@@ -841,6 +841,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notifications/delivery-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description G5: delivery rate per channel over the last days (club managers only). */
+        get: operations["deliveryStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/teams/{teamId}/announcements": {
         parameters: {
             query?: never;
@@ -1321,6 +1338,35 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             read: boolean;
+        };
+        DeliveryReport: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: double */
+            target: number;
+            channels: components["schemas"]["ChannelRate"][];
+            days: components["schemas"]["DailyCount"][];
+        };
+        ChannelRate: {
+            channel: string;
+            /** Format: int64 */
+            delivered: number;
+            /** Format: int64 */
+            failed: number;
+            /** Format: double */
+            rate?: number | null;
+            meetsTarget: boolean;
+        };
+        DailyCount: {
+            /** Format: date */
+            day: string;
+            channel: string;
+            /** Format: int32 */
+            delivered: number;
+            /** Format: int32 */
+            failed: number;
         };
         UnreadCount: {
             /** Format: int64 */
@@ -2699,6 +2745,35 @@ export interface operations {
         responses: {
             /** @description No content */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deliveryStats: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryReport"];
+                };
+            };
+            /** @description Not a club manager */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

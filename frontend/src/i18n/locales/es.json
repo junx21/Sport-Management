@@ -345,5 +345,25 @@
     "INVALID_ROWS": "Hay filas con errores. Corrígelas o importa solo las correctas.",
     "CLUB_EXISTS": "Ya existe un club con ese nombre en esa ciudad.",
     "LAST_COACH": "El equipo debe tener al menos un entrenador."
+  },
+  "delivery": {
+    "title": "Entrega de avisos",
+    "subtitle": "Porcentaje de avisos entregados por canal (objetivo G5: {{target}})",
+    "period": "Periodo",
+    "lastDays_one": "Último día",
+    "lastDays_other": "Últimos {{count}} días",
+    "empty": "Todavía no se ha enviado ningún aviso en este periodo.",
+    "meets": "Cumple el objetivo",
+    "below": "Por debajo del objetivo",
+    "counts": "{{delivered}} entregados · {{failed}} fallidos",
+    "byDay": "Por día",
+    "day": "Día",
+    "channel": "Canal",
+    "delivered": "Entregados",
+    "failed": "Fallidos",
+    "channels": {
+      "email": "Correo electrónico",
+      "in-app": "En la aplicación"
+    }
   }
 }

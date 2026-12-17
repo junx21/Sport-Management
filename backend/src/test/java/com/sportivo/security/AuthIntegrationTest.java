@@ -37,8 +37,11 @@ class AuthIntegrationTest extends PostgresIntegrationTest {
                 .andExpect(jsonPath("$.user.email").value("ana@test.com"))
                 .andExpect(jsonPath("$.expiresIn").value(3600));
 
+        long t0 = System.nanoTime();
         JsonNode login = body(postJson("/api/auth/login", Map.of("email", "ana@test.com", "password", "Secret123"))
                 .andExpect(status().isOk()));
+        System.out.printf("[measure] IT-01: login answered in %d ms (BCrypt cost 10 included)%n",
+                (System.nanoTime() - t0) / 1_000_000);
         mvc.perform(get("/api/me").header("Authorization", "Bearer " + login.get("accessToken").asText()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Ana"))

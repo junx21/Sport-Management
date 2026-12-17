@@ -190,3 +190,9 @@ erDiagram
         VARCHAR_500 error
         TIMESTAMPTZ failed_at
     }
+    delivery_stats {
+        DATE stat_date PK
+        VARCHAR_20 channel PK
+        INTEGER delivered
+        INTEGER failed
+    }

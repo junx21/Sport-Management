@@ -19,6 +19,7 @@ const TeamMembersPage = lazy(() => import('./features/teams/TeamMembersPage').th
 const AbsencesPage = lazy(() => import('./features/availability/AbsencesPage').then((m) => ({ default: m.AbsencesPage })));
 const AnnouncementsPage = lazy(() => import('./features/notifications/AnnouncementsPage').then((m) => ({ default: m.AnnouncementsPage })));
 const NotificationsPage = lazy(() => import('./features/notifications/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
+const DeliveryStatsPage = lazy(() => import('./features/notifications/DeliveryStatsPage').then((m) => ({ default: m.DeliveryStatsPage })));
 const AccountPage = lazy(() => import('./features/account/AccountPage').then((m) => ({ default: m.AccountPage })));
 const RegisterPage = lazy(() => import('./features/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const InvitePage = lazy(() => import('./features/auth/InvitePage').then((m) => ({ default: m.InvitePage })));
@@ -43,6 +44,7 @@ export function App() {
             <Route path="/teams/:teamId/import" element={<ImportFixturesPage />} />
             <Route path="/absences" element={<AbsencesPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/notifications/delivery" element={<DeliveryStatsPage />} />
             <Route path="/account" element={<AccountPage />} />
           </Route>
         </Route>

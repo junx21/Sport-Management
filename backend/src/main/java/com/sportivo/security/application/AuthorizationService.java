@@ -2,6 +2,7 @@ package com.sportivo.security.application;
 
 import com.sportivo.security.persistence.AuthorizationQueries;
 import com.sportivo.shared.domain.NotFoundException;
+import com.sportivo.security.domain.Role;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,6 +68,13 @@ public class AuthorizationService {
     public void requireStaffOrManagerOfTeam(Long teamId) {
         long user = currentUser.id();
         if (!queries.isStaffOfTeam(user, teamId) && !queries.isManagerOfTeam(user, teamId)) {
+            throw denied();
+        }
+    }
+
+    /** Aggregated, anonymous statistics (G5) are visible to any club manager. */
+    public void requireManager() {
+        if (!currentUser.get().has(Role.MANAGER)) {
             throw denied();
         }
     }

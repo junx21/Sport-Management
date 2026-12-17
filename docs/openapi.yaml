@@ -443,6 +443,16 @@ paths:
       operationId: markAllNotificationsRead
       responses:
         '204': { description: No content }
+  /api/notifications/delivery-stats:
+    get:
+      tags: [Notifications]
+      operationId: deliveryStats
+      description: "G5: delivery rate per channel over the last days (club managers only)."
+      parameters:
+        - { name: days, in: query, required: false, schema: { type: integer, format: int32, default: 14, minimum: 1, maximum: 90 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/DeliveryReport' } } } }
+        '403': { description: Not a club manager }
   /api/teams/{teamId}/announcements:
     parameters: [{ $ref: '#/components/parameters/teamId' }]
     get:
@@ -936,6 +946,32 @@ components:
         link: { type: string }
         createdAt: { type: string, format: date-time }
         read: { type: boolean }
+    DeliveryReport:
+      type: object
+      required: [from, to, target, channels, days]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        target: { type: number, format: double }
+        channels: { type: array, items: { $ref: '#/components/schemas/ChannelRate' } }
+        days: { type: array, items: { $ref: '#/components/schemas/DailyCount' } }
+    ChannelRate:
+      type: object
+      required: [channel, delivered, failed, meetsTarget]
+      properties:
+        channel: { type: string }
+        delivered: { type: integer, format: int64 }
+        failed: { type: integer, format: int64 }
+        rate: { type: number, format: double, nullable: true }
+        meetsTarget: { type: boolean }
+    DailyCount:
+      type: object
+      required: [day, channel, delivered, failed]
+      properties:
+        day: { type: string, format: date }
+        channel: { type: string }
+        delivered: { type: integer, format: int32 }
+        failed: { type: integer, format: int32 }
     UnreadCount:
       type: object
       required: [count]

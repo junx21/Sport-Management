@@ -345,5 +345,25 @@
     "INVALID_ROWS": "Some rows have errors. Fix them or import only the valid ones.",
     "CLUB_EXISTS": "There is already a club with this name in this city.",
     "LAST_COACH": "A team must keep at least one coach."
+  },
+  "delivery": {
+    "title": "Delivery rate",
+    "subtitle": "Share of notifications delivered per channel (G5 target: {{target}})",
+    "period": "Period",
+    "lastDays_one": "Last day",
+    "lastDays_other": "Last {{count}} days",
+    "empty": "No notification has been sent in this period yet.",
+    "meets": "Meets the target",
+    "below": "Below the target",
+    "counts": "{{delivered}} delivered · {{failed}} failed",
+    "byDay": "By day",
+    "day": "Day",
+    "channel": "Channel",
+    "delivered": "Delivered",
+    "failed": "Failed",
+    "channels": {
+      "email": "E-mail",
+      "in-app": "In the app"
+    }
   }
 }

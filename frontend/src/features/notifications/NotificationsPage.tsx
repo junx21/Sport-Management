@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+import { useAuth } from '../../auth/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { client, unwrap, type Schemas } from '../../api/client';
@@ -15,6 +16,7 @@ const iconOf = (type: string): IconName => ICONS[type] ?? 'bell';
 
 /** In-app inbox (UC-13, UC-14). One tap opens the event (NFR-U1). */
 export function NotificationsPage() {
+  const { hasRole } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -35,7 +37,12 @@ export function NotificationsPage() {
   return (
     <>
       <PageHeader title={t('notifications.title')}
-        actions={<button type="button" className="btn" onClick={() => readAll.mutate()}>{t('notifications.readAll')}</button>} />
+        actions={<>
+          {hasRole('MANAGER') && (
+            <Link className="btn" to="/notifications/delivery"><Icon name="pulse" size={18} />{t('delivery.title')}</Link>
+          )}
+          <button type="button" className="btn" onClick={() => readAll.mutate()}>{t('notifications.readAll')}</button>
+        </>} />
       {list.isLoading && <Loading />}
       <ErrorAlert error={list.error} />
       {list.data?.length === 0 && <EmptyState text={t('notifications.none')} />}

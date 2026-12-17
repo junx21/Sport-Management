@@ -97,11 +97,14 @@ class CalendarIntegrationTest extends PostgresIntegrationTest {
         long match = data.match(team.team(), 5);
         Map<String, Object> body = match(start, "Rival 5");
         body.put("venue", "Otro campo");
+        long t0 = System.nanoTime();
         mvc.perform(putAs(team.coach(), body, "/api/events/{e}", match))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.venue").value("Otro campo"));
         org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(5)).until(() -> data.jdbc().queryForObject(
                 "select count(*) from notification where user_id = ? and type = 'EVENT_CHANGED'", Integer.class,
                 team.parent()) == 1);
+        System.out.printf("[measure] ST-03 / G5: in-app notification stored %d ms after the edit%n",
+                Duration.ofNanos(System.nanoTime() - t0).toMillis());
     }
 
     @Test
@@ -152,7 +155,9 @@ class CalendarIntegrationTest extends PostgresIntegrationTest {
         mvc.perform(multipart("/api/teams/{t}/fixtures/import", team.team()).file(file)
                         .header("Authorization", data.token(team.coach())))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.imported").value(50));
-        assertThat(Duration.ofNanos(System.nanoTime() - t0)).isLessThan(Duration.ofSeconds(5));
+        Duration took = Duration.ofNanos(System.nanoTime() - t0);
+        System.out.printf("[measure] IT-06 / NFR-P3: 50-row CSV import in %d ms%n", took.toMillis());
+        assertThat(took).isLessThan(Duration.ofSeconds(5));
     }
 
     private int countEvents() {
