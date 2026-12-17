@@ -83,5 +83,27 @@ npm run e2e                            # Playwright smoke tests against docker c
 
 ## Deployment (ADR-08)
 
-- **API + PostgreSQL:** Render blueprint `render.yaml` (auto-deploy from `main`).
-- **Front end:** Vercel with root directory `frontend/` (`vercel.json`), env `VITE_API_BASE_URL=https://<api>.onrender.com`.
+| Part | Where | How |
+|---|---|---|
+| API + PostgreSQL 16 | Render | New → Blueprint with `render.yaml` (branch `main`, auto-deploy). The database, `JWT_SECRET` and `DB_HOST`/`DB_PORT`/`DB_NAME` are created by the blueprint. |
+| Front end | Vercel | Root directory `frontend/` (`vercel.json`), env `VITE_API_BASE_URL=https://<api>.onrender.com`. |
+| E-mail | any SMTP provider | `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` in Render (`MAIL_PORT` is 587). |
+
+Values to fill in by hand on Render: `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` (the Vercel URL, without
+a slash at the end) and the `MAIL_*` values. The API listens on the `PORT` that Render assigns.
+
+**Demo data on a staging server:** set `SPRING_PROFILES_ACTIVE=prod,demo` on the *first* deploy of an
+empty database. It loads the users of the Quick start (public password), so never use it with real users.
+
+**Check a deployment:** Actions → *Deployment check* → Run workflow with the two URLs, or locally:
+
+```bash
+scripts/check-deploy.sh https://<api>.onrender.com https://<project>.vercel.app
+```
+
+It checks health, HTTPS, HSTS, CORS (only the front end is allowed), security headers, the installable
+app and that the front end points to the API. Lighthouse runs on the real URL in the same workflow.
+
+**After deploying:** UptimeRobot on `/actuator/health` (NFR-R1), workflows *Load test* (ST-04) and
+*Security* with the staging URL (ST-06), secrets `PROD_DATABASE_URL`, `BACKUP_PASSPHRASE` and variable
+`BACKUP_ENABLED=true` for the nightly backup (NFR-R2).
