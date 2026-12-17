@@ -43,12 +43,12 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
-/** Initials in a coloured circle; the colour is derived from the name. */
+/** Initials in a coloured circle; the colour is derived from the name (dark enough for white text, WCAG AA). */
 export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
   const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   return (
-    <span className={`avatar avatar-${size}`} style={{ background: `hsl(${hue} 55% 38%)` }} aria-hidden="true">
+    <span className={`avatar avatar-${size}`} style={{ background: `hsl(${hue} 55% 30%)` }} aria-hidden="true">
       {initials || '·'}
     </span>
   );
@@ -108,5 +108,30 @@ export function Field({ label, children, hint }: { label: string; children: Reac
       {control}
       {hint && <span id={hintId} className="field-hint">{hint}</span>}
     </div>
+  );
+}
+
+/** A figure with its label, for the summaries at the top of a screen. */
+export function Stat({ label, value, tone, hint }: {
+  label: string; value: ReactNode; tone?: 'ok' | 'warn' | 'danger' | 'neutral'; hint?: string;
+}) {
+  return (
+    <div className={`stat${tone ? ` stat-${tone}` : ''}`}>
+      <dt className="stat-label">{label}</dt>
+      <dd className="stat-value">{value}</dd>
+      {hint && <dd className="stat-hint">{hint}</dd>}
+    </div>
+  );
+}
+
+/** Picker of one of my teams; hidden when there is only one. */
+export function TeamSelect({ teams, value, onChange, label }: {
+  teams: Schemas['TeamView'][]; value: number | undefined; onChange: (teamId: number) => void; label: string;
+}) {
+  if (teams.length < 2) return null;
+  return (
+    <select aria-label={label} value={value ?? ''} onChange={(e) => onChange(Number(e.target.value))}>
+      {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+    </select>
   );
 }

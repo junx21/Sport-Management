@@ -74,6 +74,15 @@ public class Absence extends BaseEntity {
         return note.trim();
     }
 
+    /** Corrects the dates, the type or the note of the absence; the same rules as a new one. */
+    public void change(LocalDate startDate, LocalDate endDate, AbsenceCategory category, String note) {
+        checkRange(startDate, endDate);
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.category = category;
+        this.note = normaliseNote(note);
+    }
+
     public boolean covers(LocalDate day) {
         return !day.isBefore(startDate) && !day.isAfter(endDate);
     }

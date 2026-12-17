@@ -152,7 +152,7 @@ public class ParentLinkService {
                 .collect(Collectors.toMap(Player::getId, Function.identity()));
         return mine.stream().map(l -> {
             Player p = byId.get(l.getPlayerId());
-            return new ChildView(p.getId(), p.getFirstName(), p.getLastName(), l.getStatus(),
+            return new ChildView(p.getId(), p.getFirstName(), p.getLastName(), p.getBirthDate(), l.getStatus(),
                     teamPlayers.teamIdsOfPlayer(p.getId()));
         }).toList();
     }
@@ -169,6 +169,17 @@ public class ParentLinkService {
             players.findByIdIn(children).forEach(p -> result.add(new ActablePlayer(p.getId(), p.fullName(), false)));
         }
         return result;
+    }
+
+    /** A parent (or the player) corrects the name or the birth date of the profile. */
+    @Transactional
+    public void correctPlayer(Long playerId, String firstName, String lastName, LocalDate birthDate) {
+        authz.requireCanActForPlayer(playerId);
+        if (birthDate.isAfter(today())) {
+            throw new BusinessRuleException("INVALID_BIRTH_DATE", "The birth date cannot be in the future.");
+        }
+        Player player = players.findById(playerId).orElseThrow(() -> new NotFoundException("Player", playerId));
+        player.correct(firstName, lastName, birthDate);
     }
 
     /** Right to erasure of a child's data, requested by the family or the coach (NFR-L1). */

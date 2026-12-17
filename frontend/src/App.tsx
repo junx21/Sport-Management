@@ -14,6 +14,9 @@ const EventDetailPage = lazy(() => import('./features/calendar/EventDetailPage')
 const EventFormPage = lazy(() => import('./features/calendar/EventFormPage').then((m) => ({ default: m.EventFormPage })));
 const ImportFixturesPage = lazy(() => import('./features/calendar/ImportFixturesPage').then((m) => ({ default: m.ImportFixturesPage })));
 const CallUpBuilderPage = lazy(() => import('./features/callup/CallUpBuilderPage').then((m) => ({ default: m.CallUpBuilderPage })));
+const MatchesPage = lazy(() => import('./features/matches/MatchesPage').then((m) => ({ default: m.MatchesPage })));
+const ChildrenPage = lazy(() => import('./features/children/ChildrenPage').then((m) => ({ default: m.ChildrenPage })));
+const ClubPage = lazy(() => import('./features/club/ClubPage').then((m) => ({ default: m.ClubPage })));
 const TeamsPage = lazy(() => import('./features/teams/TeamsPage').then((m) => ({ default: m.TeamsPage })));
 const TeamMembersPage = lazy(() => import('./features/teams/TeamMembersPage').then((m) => ({ default: m.TeamMembersPage })));
 const AbsencesPage = lazy(() => import('./features/availability/AbsencesPage').then((m) => ({ default: m.AbsencesPage })));
@@ -37,14 +40,17 @@ export function App() {
             <Route path="/events/:eventId" element={<EventDetailPage />} />
             <Route path="/events/:eventId/edit" element={<EventFormPage />} />
             <Route path="/events/:eventId/callup" element={<CallUpBuilderPage />} />
+            <Route path="/matches" element={<MatchesPage />} />
             <Route path="/teams" element={<TeamsPage />} />
+            <Route path="/club" element={<ClubPage />} />
+            <Route path="/children" element={<ChildrenPage />} />
             <Route path="/teams/:teamId/members" element={<TeamMembersPage />} />
             <Route path="/teams/:teamId/announcements" element={<AnnouncementsPage />} />
             <Route path="/teams/:teamId/events/new" element={<EventFormPage />} />
             <Route path="/teams/:teamId/import" element={<ImportFixturesPage />} />
             <Route path="/absences" element={<AbsencesPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
-              <Route path="/notifications/delivery" element={<DeliveryStatsPage />} />
+            <Route path="/notifications/delivery" element={<DeliveryStatsPage />} />
             <Route path="/account" element={<AccountPage />} />
           </Route>
         </Route>

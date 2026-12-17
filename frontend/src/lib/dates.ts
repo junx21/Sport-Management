@@ -24,6 +24,12 @@ export function formatDate(iso: string): string {
     .format(new Date(iso));
 }
 
+/** A calendar date (YYYY-MM-DD) as "12 dic 2026". */
+export function formatShortDate(day: string): string {
+  return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(`${day}T00:00:00Z`));
+}
+
 /** Parts of a date for the calendar cards: "SAT", "12", "DEC". */
 export function formatDayParts(iso: string): { weekday: string; day: string; month: string } {
   const date = new Date(iso);

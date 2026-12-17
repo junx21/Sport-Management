@@ -19,7 +19,10 @@
     "teams": "Equipos",
     "absences": "Ausencias",
     "notifications": "Avisos",
-    "account": "Cuenta"
+    "account": "Cuenta",
+    "matches": "Partidos",
+    "children": "Hijos",
+    "club": "Club"
   },
   "auth": {
     "tagline": "Calendario, disponibilidad y convocatorias de tu club, sin grupos de WhatsApp.",
@@ -161,6 +164,56 @@
       "HOLIDAY": "Vacaciones",
       "SCHOOL_TRIP": "Excursión escolar",
       "OTHER": "Otro"
+    },
+    "subtitle": "Todos los eventos entre las fechas se marcan como no disponible.",
+    "modify": "Modificar ausencia",
+    "modifyButton": "Modificar",
+    "modifyOf": "Modificar la ausencia de {{name}}",
+    "removeOf": "Quitar la ausencia de {{name}}",
+    "saveChanges": "Guardar cambios",
+    "confirmRemove": "¿Quitar la ausencia de {{name}}? Los eventos vuelven a «sin responder».",
+    "teamOf": "Ausencias de {{team}}",
+    "manage": "Gestionar",
+    "states": {
+      "current": "Ahora",
+      "upcoming": "Próxima",
+      "past": "Pasada"
+    }
+  },
+  "matches": {
+    "title": "Partidos",
+    "season": "Temporada {{season}}",
+    "summary": "Resumen de la temporada",
+    "played": "Jugados",
+    "won": "Ganados",
+    "drawn": "Empatados",
+    "lost": "Perdidos",
+    "goals": "Goles",
+    "goalsHint": "a favor : en contra",
+    "form": "Últimos partidos",
+    "noForm": "Todavía no hay resultados",
+    "next": "Próximo partido",
+    "open": "Ver el partido",
+    "upcoming": "Próximos",
+    "noUpcoming": "No hay partidos programados.",
+    "results": "Resultados",
+    "noResults": "Todavía no se ha jugado ningún partido.",
+    "noResult": "Sin resultado",
+    "addResult": "Anotar resultado",
+    "result": "Resultado",
+    "saveResult": "Guardar resultado",
+    "goalsOf": "Goles de {{team}}",
+    "missing_one": "Hay {{count}} partido jugado sin resultado.",
+    "missing_other": "Hay {{count}} partidos jugados sin resultado.",
+    "outcomes": {
+      "W": "Victoria",
+      "D": "Empate",
+      "L": "Derrota"
+    },
+    "outcomeShort": {
+      "W": "V",
+      "D": "E",
+      "L": "D"
     }
   },
   "callup": {
@@ -231,7 +284,8 @@
     "staffRoles": {
       "COACH": "Entrenador",
       "ASSISTANT": "Ayudante"
-    }
+    },
+    "manageClub": "Gestionar el club"
   },
   "club": {
     "create": "Crear un club",
@@ -251,7 +305,15 @@
     "team": "Equipo",
     "coachHint": "Si no tiene cuenta, le llegará una invitación.",
     "assign": "Asignar",
-    "coachDone": "Hecho."
+    "coachDone": "Hecho.",
+    "title": "Club",
+    "onlyManager": "Solo el gestor de un club puede abrir esta pantalla.",
+    "teams_one": "{{count}} equipo",
+    "teams_other": "{{count}} equipos",
+    "noTeams": "El club todavía no tiene equipos.",
+    "createTeam": "Crear equipo",
+    "createSeason": "Crear temporada",
+    "createHelp": "Si llevas un club, créalo aquí. Pasas a ser su gestor y puedes añadir equipos y entrenadores."
   },
   "parentLinks": {
     "title": "Familias pendientes de aprobar",
@@ -264,6 +326,22 @@
       "APPROVED": "aprobado",
       "REJECTED": "rechazado"
     }
+  },
+  "children": {
+    "title": "Mis hijos",
+    "subtitle": "Los jugadores por los que respondes. El entrenador aprueba cada vínculo nuevo.",
+    "list": "Hijos",
+    "none": "Todavía no tienes ningún hijo vinculado.",
+    "edit": "Editar datos",
+    "pendingHelp": "Pendiente de que el entrenador lo apruebe. Hasta entonces no puedes responder por este jugador.",
+    "add": "Añadir un hijo",
+    "kind": "Tipo de perfil",
+    "newProfile": "Perfil nuevo",
+    "inSquad": "Ya está en la plantilla",
+    "addHelp": "El entrenador del equipo recibirá la solicitud y tiene que aprobarla.",
+    "addButton": "Enviar solicitud",
+    "added": "Solicitud enviada. Verás al hijo como pendiente hasta que el entrenador la apruebe.",
+    "needInvitation": "Para añadir un hijo necesitas una invitación al equipo. Pídesela al entrenador."
   },
   "announcements": {
     "title": "Anuncios",
@@ -303,7 +381,11 @@
     "dangerZone": "Borrar mi cuenta",
     "eraseHelp": "Tus datos personales se anonimizan (derecho de supresión). Las estadísticas del club se mantienen sin tu nombre.",
     "erase": "Borrar mi cuenta",
-    "confirmErase": "Esta acción no se puede deshacer. ¿Borrar tu cuenta?"
+    "confirmErase": "Esta acción no se puede deshacer. ¿Borrar tu cuenta?",
+    "sections": "Secciones de la cuenta",
+    "nameHint": "Es el nombre que ve el resto del equipo.",
+    "saveName": "Guardar nombre",
+    "nameSaved": "Nombre guardado."
   },
   "errors": {
     "GENERIC": "Algo ha fallado. Inténtalo de nuevo.",
@@ -344,7 +426,13 @@
     "INVALID_CSV": "El archivo no tiene el formato esperado.",
     "INVALID_ROWS": "Hay filas con errores. Corrígelas o importa solo las correctas.",
     "CLUB_EXISTS": "Ya existe un club con ese nombre en esa ciudad.",
-    "LAST_COACH": "El equipo debe tener al menos un entrenador."
+    "LAST_COACH": "El equipo debe tener al menos un entrenador.",
+    "INVALID_RESULT": "Los goles tienen que estar entre 0 y 99.",
+    "MATCH_NOT_PLAYED": "El partido todavía no ha empezado.",
+    "NOT_A_MATCH": "Solo los partidos tienen resultado.",
+    "INVALID_RANGE": "La fecha de fin tiene que ser igual o posterior a la de inicio.",
+    "INVALID_BIRTH_DATE": "La fecha de nacimiento no puede ser futura.",
+    "LINK_EXISTS": "Ya estás vinculado a este jugador."
   },
   "delivery": {
     "title": "Entrega de avisos",

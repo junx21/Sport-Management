@@ -55,7 +55,7 @@ class AvailabilityServiceTest {
     private static EventView match(String deadline, EventStatus status) {
         Instant start = Instant.parse("2026-11-15T10:00:00Z");
         return new EventView(42L, TEAM, "U14", EventType.MATCH, start, start.plusSeconds(7200), "Campo",
-                Instant.parse(deadline), status, "Rival", HomeAway.HOME);
+                Instant.parse(deadline), status, "Rival", HomeAway.HOME, null, null);
     }
 
     @Test

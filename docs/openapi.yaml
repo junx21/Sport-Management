@@ -249,6 +249,14 @@ paths:
       operationId: rejectParentLink
       responses:
         '204': { description: No content }
+  /api/players/{playerId}:
+    parameters: [{ $ref: '#/components/parameters/playerId' }]
+    patch:
+      tags: [Parent links]
+      operationId: correctPlayer
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/PlayerDataRequest' } } } }
+      responses:
+        '204': { description: No content }
   /api/players/{playerId}/personal-data:
     parameters: [{ $ref: '#/components/parameters/playerId' }]
     delete:
@@ -279,6 +287,14 @@ paths:
       tags: [Calendar]
       operationId: updateEvent
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EventRequest' } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/EventView' } } } }
+  /api/events/{eventId}/result:
+    parameters: [{ $ref: '#/components/parameters/eventId' }]
+    put:
+      tags: [Calendar]
+      operationId: recordResult
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResultRequest' } } } }
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/EventView' } } } }
   /api/events/{eventId}/cancel:
@@ -371,6 +387,12 @@ paths:
         '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/AbsenceView' } } } } }
   /api/absences/{absenceId}:
     parameters: [{ name: absenceId, in: path, required: true, schema: { type: integer, format: int64 } }]
+    put:
+      tags: [Availability]
+      operationId: updateAbsence
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AbsenceRequest' } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AbsenceView' } } } }
     delete:
       tags: [Availability]
       operationId: cancelAbsence
@@ -639,13 +661,21 @@ components:
         under14: { type: boolean }
     ChildView:
       type: object
-      required: [playerId, firstName, lastName, status, teamIds]
+      required: [playerId, firstName, lastName, birthDate, status, teamIds]
       properties:
         playerId: { type: integer, format: int64 }
         firstName: { type: string }
         lastName: { type: string }
+        birthDate: { type: string, format: date }
         status: { $ref: '#/components/schemas/ParentLinkStatus' }
         teamIds: { type: array, items: { type: integer, format: int64 } }
+    PlayerDataRequest:
+      type: object
+      required: [firstName, lastName, birthDate]
+      properties:
+        firstName: { type: string, maxLength: 100 }
+        lastName: { type: string, maxLength: 100 }
+        birthDate: { type: string, format: date }
     ActablePlayer:
       type: object
       required: [playerId, name, self]
@@ -764,6 +794,14 @@ components:
         status: { $ref: '#/components/schemas/EventStatus' }
         opponent: { type: string }
         homeAway: { $ref: '#/components/schemas/HomeAway' }
+        goalsFor: { type: integer, format: int32, minimum: 0, maximum: 99 }
+        goalsAgainst: { type: integer, format: int32, minimum: 0, maximum: 99 }
+    ResultRequest:
+      type: object
+      required: [goalsFor, goalsAgainst]
+      properties:
+        goalsFor: { type: integer, format: int32, minimum: 0, maximum: 99 }
+        goalsAgainst: { type: integer, format: int32, minimum: 0, maximum: 99 }
     EventRequest:
       type: object
       required: [type, startsAt, endsAt, venue]

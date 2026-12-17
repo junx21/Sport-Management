@@ -13,11 +13,12 @@ import java.time.Instant;
 /** Read model of an event, also used by other modules. */
 public record EventView(Long id, Long teamId, String teamName, EventType type, Instant startsAt, Instant endsAt,
                         String venue, Instant availabilityDeadline, EventStatus status, String opponent,
-                        HomeAway homeAway) {
+                        HomeAway homeAway, Integer goalsFor, Integer goalsAgainst) {
 
     public static EventView of(Event e, String teamName) {
         return new EventView(e.getId(), e.getTeamId(), teamName, e.getType(), e.getStartsAt(), e.getEndsAt(),
-                e.getVenue(), e.getAvailabilityDeadline(), e.getStatus(), e.getOpponent(), e.getHomeAway());
+                e.getVenue(), e.getAvailabilityDeadline(), e.getStatus(), e.getOpponent(), e.getHomeAway(),
+                e.getGoalsFor(), e.getGoalsAgainst());
     }
 
     /**

@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { client, unwrap, type Schemas } from '../../api/client';
-import { Card, EmptyState, ErrorAlert, Field, Loading, PageHeader } from '../../components/ui';
-import { formatDate } from '../../lib/dates';
+import { Avatar, Card, EmptyState, ErrorAlert, Field, Loading, PageHeader } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { formatDate, formatShortDate } from '../../lib/dates';
 import { useIsStaff, useSquad, useStaff } from './api';
 
 /** Squad and staff; for coaches also invitations (UC-03), parent links (UC-04) and absences. */
@@ -21,16 +22,21 @@ export function TeamMembersPage() {
 
   return (
     <>
-      <PageHeader title={team.data ? `${team.data.name} · ${team.data.seasonLabel}` : t('teams.members')} />
+      <PageHeader title={team.data ? team.data.name : t('teams.members')}
+        subtitle={team.data && `${team.data.clubName} · ${team.data.category} · ${team.data.seasonLabel}`}
+        actions={<Link className="btn" to="/teams"><Icon name="chevronLeft" size={18} />{t('teams.title')}</Link>} />
       <ErrorAlert error={team.error} />
-      <div className="grid-2">
+      <div className="layout-split">
         <Card title={t('teams.squad', { count: squad.data?.length ?? 0 })}>
           {squad.isLoading && <Loading />}
           {squad.data?.length === 0 && <EmptyState text={t('teams.emptySquad')} />}
-          <ul className="player-list">
+          <ul className="player-list squad-list">
             {squad.data?.map((p) => (
               <li key={p.playerId}>
-                <span>{p.shirtNumber ? `${p.shirtNumber}. ` : ''}{p.firstName} {p.lastName}</span>
+                <span className="player-cell">
+                  <span className="shirt" aria-hidden="true">{p.shirtNumber ?? '–'}</span>
+                  <span>{p.firstName} {p.lastName}</span>
+                </span>
                 <span className="muted small">
                   {p.preferredPosition ? t(`positions.${p.preferredPosition}`) : ''}
                   {p.under14 ? ` · ${t('teams.under14')}` : ''}
@@ -39,16 +45,21 @@ export function TeamMembersPage() {
             ))}
           </ul>
         </Card>
-        <Card title={t('teams.staff')}>
-          <ul className="player-list">
-            {staff.data?.map((s) => (
-              <li key={s.userId}><span>{s.fullName}</span><span className="muted small">{t(`teams.staffRoles.${s.role}`)}</span></li>
-            ))}
-          </ul>
-        </Card>
-        {isStaff && <InviteCard teamId={teamId} />}
-        {isStaff && <ParentLinksCard teamId={teamId} />}
-        {isStaff && <TeamAbsencesCard teamId={teamId} />}
+        <div className="stack">
+          <Card title={t('teams.staff')}>
+            <ul className="player-list">
+              {staff.data?.map((s) => (
+                <li key={s.userId}>
+                  <span className="player-cell"><Avatar name={s.fullName} size="sm" /><span>{s.fullName}</span></span>
+                  <span className="muted small">{t(`teams.staffRoles.${s.role}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+          {isStaff && <ParentLinksCard teamId={teamId} />}
+          {isStaff && <InviteCard teamId={teamId} />}
+          {isStaff && <TeamAbsencesCard teamId={teamId} />}
+        </div>
       </div>
     </>
   );
@@ -151,13 +162,13 @@ function TeamAbsencesCard({ teamId }: { teamId: number }) {
     queryFn: () => unwrap(client.GET('/api/teams/{teamId}/absences', { params: { path: { teamId } } })),
   });
   return (
-    <Card title={t('absences.teamTitle')}>
+    <Card title={t('absences.teamTitle')} actions={<Link to="/absences">{t('absences.manage')}</Link>}>
       {absences.data?.length === 0 && <EmptyState text={t('absences.none')} />}
       <ul className="player-list">
         {absences.data?.map((a) => (
           <li key={a.id}>
             <span>{a.playerName}</span>
-            <span className="muted small">{a.startDate} → {a.endDate} · {t(`absences.categories.${a.category}`)}{a.note ? ` · ${a.note}` : ''}</span>
+            <span className="muted small">{formatShortDate(a.startDate)} → {formatShortDate(a.endDate)} · {t(`absences.categories.${a.category}`)}{a.note ? ` · ${a.note}` : ''}</span>
           </li>
         ))}
       </ul>

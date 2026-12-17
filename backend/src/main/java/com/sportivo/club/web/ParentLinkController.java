@@ -6,11 +6,13 @@ import com.sportivo.club.application.ClubViews.ParentLinkView;
 import com.sportivo.club.application.ParentLinkService;
 import com.sportivo.club.web.dto.ClubDtos.AddChildRequest;
 import com.sportivo.club.web.dto.ClubDtos.IdResponse;
+import com.sportivo.club.web.dto.ClubDtos.PlayerDataRequest;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -62,6 +64,12 @@ public class ParentLinkController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void reject(@PathVariable Long parentUserId, @PathVariable Long playerId) {
         links.reject(parentUserId, playerId);
+    }
+
+    @PatchMapping("/api/players/{playerId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void correct(@PathVariable Long playerId, @Valid @RequestBody PlayerDataRequest req) {
+        links.correctPlayer(playerId, req.firstName(), req.lastName(), req.birthDate());
     }
 
     @DeleteMapping("/api/players/{playerId}/personal-data")

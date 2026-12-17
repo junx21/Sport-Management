@@ -19,6 +19,10 @@ public interface AvailabilityRepository extends JpaRepository<Availability, Avai
     @Query("select a from Availability a where a.id.playerId = :playerId")
     List<Availability> findByPlayerId(Long playerId);
 
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from Availability a where a.absenceId = :absenceId")
+    int deleteRowsOfAbsence(Long absenceId);
+
     @Modifying
     @Query("delete from Availability a where a.id.eventId = :eventId and a.absenceId is not null")
     int deleteAbsenceRowsOfEvent(Long eventId);

@@ -35,7 +35,7 @@ class CallUpPublishedListenerTest {
         EventService events = mock(EventService.class);
         when(events.summary(42L)).thenReturn(new EventView(42L, 1L, "Infantil A", EventType.MATCH, KICK_OFF,
                 KICK_OFF.plusSeconds(7200), "Campo 2", KICK_OFF.minusSeconds(86_400), EventStatus.SCHEDULED,
-                "CD Norte", HomeAway.HOME));
+                "CD Norte", HomeAway.HOME, null, null));
 
         new CallUpPublishedListener(notifications, events)
                 .on(new CallUpPublished(5L, 42L, Set.of(7L, 9L), Instant.now()));

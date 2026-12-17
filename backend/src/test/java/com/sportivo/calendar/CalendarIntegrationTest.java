@@ -43,6 +43,29 @@ class CalendarIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
+    void theCoachRecordsTheResultOfAPlayedMatch() throws Exception {
+        long played = data.match(team.team(), -3);
+        long next = data.match(team.team(), 5);
+        Map<String, Object> score = Map.of("goalsFor", 3, "goalsAgainst", 1);
+
+        mvc.perform(putAs(team.parent(), score, "/api/events/{e}/result", played)).andExpect(status().isForbidden());
+        mvc.perform(putAs(team.coach(), score, "/api/events/{e}/result", next))
+                .andExpect(status().isUnprocessableEntity());
+        mvc.perform(putAs(team.coach(), Map.of("goalsFor", -1, "goalsAgainst", 0), "/api/events/{e}/result", played))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(putAs(team.coach(), score, "/api/events/{e}/result", played))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.goalsFor").value(3))
+                .andExpect(jsonPath("$.goalsAgainst").value(1));
+        // the families see the score in the calendar
+        mvc.perform(getAs(team.parent(), "/api/events/{e}", played))
+                .andExpect(jsonPath("$.goalsFor").value(3))
+                .andExpect(jsonPath("$.goalsAgainst").value(1));
+        mvc.perform(getAs(team.parent(), "/api/events/{e}", next)).andExpect(jsonPath("$.goalsFor").doesNotExist());
+    }
+
+    @Test
     void coachCreatesAMatchWithTheDefaultDeadline() throws Exception {
         mvc.perform(postAs(team.coach(), match(start, "CF Rival"), "/api/teams/{t}/events", team.team()))
                 .andExpect(status().isCreated())
