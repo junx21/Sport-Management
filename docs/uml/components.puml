@@ -1,0 +1,143 @@
+@startuml components
+' Section 3 (extension): components of the modular monolith (backend/src/main/java/com/sportivo).
+' Layer rules: ArchitectureTest (NFR-M2). Arrows between modules: every import from one module
+' into another, as "layer that imports -> layer imported" (17/12/2026).
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+hide stereotype
+
+package "Modules (com.sportivo.*)" {
+  component notification [
+    **notification**
+    ----
+    web
+    application
+    domain
+    persistence
+    listener
+    channel
+  ]
+  component callup [
+    **callup**
+    ----
+    web
+    application
+    domain
+    persistence
+  ]
+  component availability [
+    **availability**
+    ----
+    web
+    application
+    domain
+    persistence
+  ]
+  component calendar [
+    **calendar**
+    ----
+    web
+    application
+    domain
+    persistence
+  ]
+  component club [
+    **club**
+    ----
+    web
+    application
+    domain
+    persistence
+  ]
+  component security [
+    **security**
+    ----
+    web
+    application
+    domain
+    persistence
+  ]
+  component shared [
+    **shared**
+    ----
+    config
+    domain
+    infrastructure
+    web
+  ]
+}
+
+notification --> callup
+notification --> availability
+notification --> calendar
+notification --> club
+notification --> security
+callup --> availability
+callup --> calendar
+callup --> club
+callup --> security
+availability --> calendar
+availability --> club
+availability --> security
+calendar --> club
+calendar --> security
+club --> security
+security ..> shared
+club ..> shared
+calendar ..> shared
+availability ..> shared
+callup ..> shared
+notification ..> shared
+
+legend right
+  |= Module |= Uses |= Layer -> layer (classes) |
+  | notification | callup | listener -> domain (CallUpPublished, LineUpPublished) |
+  | notification | availability | application -> application (AvailabilityService) |
+  | notification | calendar | application, listener -> application (EventService, EventView) |
+  | notification | calendar | listener -> domain (EventCreated, EventChanged, EventCancelled) |
+  | notification | club | application, listener -> application (SquadService) |
+  | notification | club | listener -> domain (InvitationCreated, ParentLinkRequested) |
+  | notification | security | application, listener -> application (AuthorizationService, CurrentUser, UserDirectory, UserView) |
+  | notification | shared | channel -> infrastructure (MailSender) |
+  | callup | availability | application -> application (AvailabilityService, AvailabilityViews) |
+  | callup | calendar | application -> application (EventService, EventView) |
+  | callup | calendar | application -> domain (EventCancelled) |
+  | callup | club | application -> application (ClubViews, SquadService) |
+  | callup | club | application, domain, web -> domain (Position) |
+  | callup | security | application -> application (AuthorizationService, CurrentUser) |
+  | availability | calendar | application -> application (EventService, EventView) |
+  | availability | calendar | application -> domain (EventCreated, EventChanged) |
+  | availability | club | application -> application (ClubViews, SquadService) |
+  | availability | club | application -> domain (PlayerErased) |
+  | availability | security | application -> application (AuthorizationService, CurrentUser) |
+  | calendar | club | application -> application (ClubViews, SquadService) |
+  | calendar | security | application -> application (AuthorizationService, CurrentUser) |
+  | club | security | application -> application (AuthorizationService, CurrentUser, UserDirectory, UserView) |
+  | club | security | application -> domain (TokenHasher, UserErased) |
+  | all | shared | -> domain (BaseEntity, DomainEvent, FieldLimits, BusinessRuleException...) |
+endlegend
+
+package "Layers of each module (ArchitectureTest)" as rules {
+  [Web\n(..web..)] as LW
+  [Application\n(..application..)] as LA
+  [Domain\n(..domain..)] as LD
+  [Persistence\n(..persistence..)] as LP
+  [Infrastructure\n(..listener.., ..channel.., ..infrastructure..)] as LI
+  LW --> LA
+  LW ..> LD : DTOs
+  LA --> LD
+  LA --> LP
+  LP --> LD
+  LI --> LA
+  LI --> LP
+}
+note bottom of rules
+  Web and Infrastructure: no layer may use them.
+  Application: only Web, Application and Infrastructure.
+  Persistence: only Application and Infrastructure.
+  Domain never depends on ..web.. or Spring Web.
+  Controllers (..web..) never use ..persistence..
+  No cycles between modules (slices com.sportivo.(*)).
+  callup never depends on notification.
+end note
+@enduml
