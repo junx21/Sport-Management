@@ -28,6 +28,24 @@ class PrivacyAndPasswordIntegrationTest extends PostgresIntegrationTest {
         assertThat(Integer.parseInt(hash.substring(4, 6))).isGreaterThanOrEqualTo(10);
     }
 
+    @Test
+    void aParentCorrectsTheDataOfTheChildAndNobodyElseCan() throws Exception {
+        var team = data.fullTeam(1);
+        var other = data.fullTeam(0);
+        Map<String, Object> body = Map.of("firstName", "Lucas", "lastName", "Martín", "birthDate", "2013-05-20");
+
+        mvc.perform(patchAs(other.parent(), body, "/api/players/{p}", team.child())).andExpect(status().isForbidden());
+        mvc.perform(patchAs(team.parent(), Map.of("firstName", " ", "lastName", "Martín", "birthDate", "2013-05-20"),
+                "/api/players/{p}", team.child())).andExpect(status().isBadRequest());
+
+        mvc.perform(patchAs(team.parent(), body, "/api/players/{p}", team.child())).andExpect(status().isNoContent());
+        Map<String, Object> profile = data.jdbc().queryForMap(
+                "select first_name, last_name, birth_date from player where id = ?", team.child());
+        assertThat(profile.get("first_name")).isEqualTo("Lucas");
+        assertThat(profile.get("last_name")).isEqualTo("Martín");
+        assertThat(profile.get("birth_date").toString()).isEqualTo("2013-05-20");
+    }
+
     /**
      * NFR-L1: erasing an account anonymises the user and the player profile, revokes the sessions
      * and keeps the history of the team (availability rows) consistent.

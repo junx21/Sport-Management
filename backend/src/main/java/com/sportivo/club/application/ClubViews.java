@@ -36,7 +36,8 @@ public interface ClubViews {
     record PlayerView(Long id, String firstName, String lastName, LocalDate birthDate, boolean hasAccount) {
     }
 
-    record ChildView(Long playerId, String firstName, String lastName, ParentLinkStatus status,
+    record ChildView(Long playerId, String firstName, String lastName, java.time.LocalDate birthDate,
+                            ParentLinkStatus status,
                             java.util.List<Long> teamIds) {
     }
 

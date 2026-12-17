@@ -58,6 +58,11 @@ public interface ClubDtos {
                                   boolean guardianConsent) {
     }
 
+    record PlayerDataRequest(@NotBlank @Size(max = FieldLimits.NAME) String firstName,
+                             @NotBlank @Size(max = FieldLimits.NAME) String lastName,
+                             @NotNull @Past LocalDate birthDate) {
+    }
+
     record IdResponse(Long id) {
     }
 }
