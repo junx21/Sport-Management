@@ -76,3 +76,22 @@ INSERT INTO announcement (team_id, author_id, title, body, pinned)
 SELECT t.id, u.id, 'Bienvenidos a Sportivo',
        'A partir de ahora el calendario, las convocatorias y la disponibilidad se gestionan aquí.', TRUE
 FROM team t, app_user u WHERE t.name = 'Infantil A' AND u.email = 'coach@sportivo.com';
+
+-- ST-01 (Section 5.2.3): availability reminder of the next match for the parent of Lucas Martín,
+-- as ReminderService records it (UC-14), so the system test does not wait for the 15-minute job.
+-- The reminder_log row keeps the rule "only one reminder per player and event".
+INSERT INTO reminder_log (event_id, player_id)
+SELECT e.id, p.id
+FROM event e JOIN match_detail m ON m.event_id = e.id, player p
+WHERE m.opponent = 'AD Moratalaz' AND p.first_name = 'Lucas' AND p.last_name = 'Martín';
+
+INSERT INTO notification (user_id, type, title, body, link)
+SELECT u.id, 'AVAILABILITY_REMINDER',
+       'Reminder: answer your availability for Infantil A - AD Moratalaz',
+       'Lucas Martín has not answered yet for Infantil A - AD Moratalaz on '
+         || to_char(e.starts_at AT TIME ZONE 'Europe/Madrid', 'FMDay, FMDD FMMonth YYYY, HH24:MI')
+         || '. The deadline is '
+         || to_char(e.availability_deadline AT TIME ZONE 'Europe/Madrid', 'FMDay, FMDD FMMonth YYYY, HH24:MI') || '.',
+       'http://localhost:5173/events/' || e.id
+FROM app_user u, event e JOIN match_detail m ON m.event_id = e.id
+WHERE u.email = 'parent@sportivo.com' AND m.opponent = 'AD Moratalaz';
