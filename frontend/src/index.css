@@ -261,6 +261,7 @@ fieldset.group legend { padding: 0 .35rem; display: inline-flex; align-items: ce
 .segmented button { border: 0; background: transparent; padding: .45rem .95rem; min-height: 38px; font: inherit; font-weight: 650; font-size: .88rem; cursor: pointer; color: var(--muted); border-radius: 9px; }
 .segmented button[aria-pressed='true'] { background: var(--navy-900); color: #fff; }
 .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+.month-row { display: contents; }
 .weekday { background: var(--surface-2); text-align: center; font-size: .72rem; font-weight: 750; color: var(--muted); padding: .5rem 0; text-transform: uppercase; letter-spacing: .06em; }
 .day { background: var(--surface); min-height: 6.2rem; padding: .35rem; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .day-other { background: #fafbfc; }

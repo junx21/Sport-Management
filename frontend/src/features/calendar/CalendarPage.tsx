@@ -18,6 +18,7 @@ export function CalendarPage() {
   const [teamId, setTeamId] = useState<number | undefined>();
   const teams = useMyTeams();
   const grid = useMemo(() => monthGrid(month), [month]);
+  const weeks = useMemo(() => Array.from({ length: grid.length / 7 }, (_, i) => grid.slice(i * 7, i * 7 + 7)), [grid]);
   const from = view === 'month' ? grid[0] : month;
   const to = view === 'month'
     ? new Date(grid[41].getFullYear(), grid[41].getMonth(), grid[41].getDate() + 1)
@@ -81,22 +82,29 @@ export function CalendarPage() {
       {events.data && view === 'list' && <EventList events={events.data} />}
       {events.data && view === 'month' && (
         <div className="month-grid" role="grid" aria-label={formatMonth(month)}>
-          {weekdayNames().map((name) => <div key={name} role="columnheader" className="weekday">{name}</div>)}
-          {grid.map((day) => {
-            const key = dayKey(day);
-            const dayEvents = byDay.get(key) ?? [];
-            const other = day.getMonth() !== month.getMonth();
-            return (
-              <div key={key} role="gridcell" className={`day${other ? ' day-other' : ''}${key === dayKey(new Date()) ? ' day-today' : ''}`}>
-                <span className="day-number">{day.getDate()}</span>
-                {dayEvents.map((e) => (
-                  <Link key={e.id} to={`/events/${e.id}`} className={`chip chip-${e.type.toLowerCase()}${e.status === 'CANCELLED' ? ' chip-cancelled' : ''}`}>
-                    {formatTime(e.startsAt)} {e.type === 'MATCH' ? e.opponent : t('calendar.training')}
-                  </Link>
-                ))}
-              </div>
-            );
-          })}
+          {/* WCAG 2.1 (NFR-U2): cells inside rows; .month-row uses display: contents, so the layout does not change */}
+          <div role="row" className="month-row">
+            {weekdayNames().map((name) => <div key={name} role="columnheader" className="weekday">{name}</div>)}
+          </div>
+          {weeks.map((week) => (
+            <div key={dayKey(week[0])} role="row" className="month-row">
+              {week.map((day) => {
+                const key = dayKey(day);
+                const dayEvents = byDay.get(key) ?? [];
+                const other = day.getMonth() !== month.getMonth();
+                return (
+                  <div key={key} role="gridcell" className={`day${other ? ' day-other' : ''}${key === dayKey(new Date()) ? ' day-today' : ''}`}>
+                    <span className="day-number">{day.getDate()}</span>
+                    {dayEvents.map((e) => (
+                      <Link key={e.id} to={`/events/${e.id}`} className={`chip chip-${e.type.toLowerCase()}${e.status === 'CANCELLED' ? ' chip-cancelled' : ''}`}>
+                        {formatTime(e.startsAt)} {e.type === 'MATCH' ? e.opponent : t('calendar.training')}
+                      </Link>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
       )}
     </>
